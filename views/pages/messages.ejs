@@ -1,0 +1,130 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="dashboard-shell">
+  <!-- Dynamic Sidebar Panel -->
+  <%- include('../partials/sidebar') %>
+
+  <!-- Main Content Board -->
+  <main class="dashboard-content">
+    
+    <!-- Top Welcome Header -->
+    <div class="content-header" style="margin-bottom:25px;">
+      <div class="content-title">
+        <h2>Secure Recruitment Messaging Desk</h2>
+        <p>Communicate in real-time with verified student-athletes, coaches, and university recruiting scouts.</p>
+      </div>
+    </div>
+
+    <!-- MESSAGING WORKSPACE PANEL -->
+    <div class="glass-panel messaging-container">
+      
+      <!-- 1. THREADS SIDEBAR (LEFT COLUMN) -->
+      <div class="threads-sidebar">
+        <div class="threads-header">
+          <h3 style="font-size:14px; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-inbox text-emerald"></i> Messaging Inbox</h3>
+          
+          <!-- Start new conversation dropdown -->
+          <div style="position:relative;">
+            <select class="glass-input" id="newChatSelector" style="padding:6px 12px; font-size:11.5px;">
+              <option value="" disabled selected>Start new conversation...</option>
+              <% contacts.forEach(c => { %>
+                <option value="<%= c.id %>"><%= c.name %> (<%= c.role.toUpperCase() %>)</option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <ul class="threads-list">
+          <% if (threads.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px; text-align:center; padding:30px 10px;">Your inbox is empty. Initiate a chat using the recruiter directory or selector above.</p>
+          <% } else { %>
+            <% threads.forEach(t => { %>
+              <li class="thread-item" data-partner-id="<%= t.partner_id %>">
+                <div class="thread-avatar">
+                  <img src="<%= t.partner_avatar %>" onerror="this.src='/images/default-avatar.png';">
+                  <!-- Red unread dot -->
+                  <% if (t.is_read === 0 && t.sender_id !== user.id) { %>
+                    <span style="position:absolute; top:-2px; right:-2px; background:#ff9100; width:10px; height:10px; border-radius:50%; border:2.5px solid var(--bg-secondary);"></span>
+                  <% } %>
+                </div>
+                <div class="thread-info">
+                  <div class="thread-name-row">
+                    <span class="thread-name"><%= t.partner_name %></span>
+                    <span class="thread-time"><%= new Date(t.last_message_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %></span>
+                  </div>
+                  <span class="thread-preview <%= (t.is_read === 0 && t.sender_id !== user.id) ? 'unread' : '' %>">
+                    <%= t.last_message %>
+                  </span>
+                </div>
+              </li>
+            <% }) %>
+          <% } %>
+        </ul>
+      </div>
+
+      <!-- 2. ACTIVE CHAT SCREEN (RIGHT COLUMN) -->
+      <div class="chat-window" id="chatWindow">
+        <!-- Chat header details -->
+        <div class="chat-header">
+          <div class="chat-partner-info">
+            <img src="/images/default-avatar.png" id="chatPartnerAvatar" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--glass-border);">
+            <div>
+              <h4 id="chatPartnerName" style="font-size:14px; font-weight:700; color:#fff;">Recruitment Chat Desk</h4>
+              <span id="chatPartnerRole" style="font-size:10px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Select conversation thread</span>
+            </div>
+          </div>
+
+          <div>
+            <!-- Quick athlete CV download button, hidden by default -->
+            <a href="#" class="btn-glass glow-green" id="chatPartnerCVLink" style="display:none; padding:8px 14px; font-size:11px;">
+              <i class="fa-solid fa-file-pdf"></i> Download Prospect CV
+            </a>
+          </div>
+        </div>
+
+        <!-- Chat messages container -->
+        <div class="chat-body" id="chatBody">
+          <div style="display:flex; justify-content:center; align-items:center; height:100%; flex-direction:column; color:var(--text-muted);">
+            <i class="fa-regular fa-comments" style="font-size:40px; margin-bottom:15px; color:var(--text-muted);"></i>
+            <h4 style="font-size:14px; font-weight:700; color:var(--text-secondary); margin-bottom:5px;">Select a Prospect or Recruiter Thread</h4>
+            <p style="font-size:11.5px; max-width:250px; text-align:center;">Click on an inbox item or start a new thread to begin messaging over secure WebSockets.</p>
+          </div>
+        </div>
+
+        <!-- Message input footer form -->
+        <div class="chat-footer">
+          <form id="chatForm" class="chat-input-wrapper">
+            <input type="hidden" id="chatReceiverId">
+            <input type="text" id="chatInput" class="glass-input" placeholder="Type your recruiting query..." required disabled>
+            <button type="submit" class="btn-elite-green" style="padding: 12px 24px;" disabled>
+              <i class="fa-solid fa-paper-plane"></i> Send
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- Load Socket.io and custom client-side messaging JS -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/socket.js"></script>
+
+<script>
+  // Dynamic Start Chat dropdown redirects
+  const newChatSelector = document.getElementById('newChatSelector');
+  if (newChatSelector) {
+    newChatSelector.addEventListener('change', () => {
+      const partnerId = newChatSelector.value;
+      if (partnerId) {
+        window.location.href = `/messages/inbox?newchat=\${partnerId}`;
+      }
+    });
+  }
+</script>
+
+<%- include('../partials/footer') %>

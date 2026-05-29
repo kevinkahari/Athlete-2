@@ -1,0 +1,66 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section style="padding: 80px 0; min-height: 90vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 50%, rgba(0, 230, 118, 0.05) 0%, transparent 60%);">
+  <div class="glass-panel" style="width: 100%; max-width: 440px; padding: 45px 40px; text-align: center;">
+    
+    <!-- Header -->
+    <a href="/" class="nav-logo" style="justify-content: center; font-size: 24px; margin-bottom: 8px;">
+      <i class="fa-solid fa-trophy text-emerald"></i>
+      ELITE<span>ATHLETE</span>
+    </a>
+    <h3 style="font-size: 18px; margin-bottom: 25px; color: var(--text-secondary); font-weight: 500;">Scouting & Recruitment Entry</h3>
+
+    <!-- Dynamic Feedback Alerts -->
+    <% if (error) { %>
+      <div class="alert-bar alert-error text-center">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert-bar alert-success text-center">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><%= success %></span>
+      </div>
+    <% } %>
+
+    <!-- Login credentials form -->
+    <form action="/auth/login" method="POST" style="text-align: left;">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <div style="position: relative;">
+          <input type="email" name="email" class="glass-input" placeholder="name@elite.com" required style="padding-left: 45px;">
+          <i class="fa-regular fa-envelope" style="position: absolute; top: 15px; left: 18px; color: var(--text-muted);"></i>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label">Password</label>
+        <div style="position: relative;">
+          <input type="password" name="password" class="glass-input" placeholder="••••••••" required style="padding-left: 45px;">
+          <i class="fa-solid fa-lock" style="position: absolute; top: 15px; left: 18px; color: var(--text-muted);"></i>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-size: 12px;">
+        <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); cursor: pointer;">
+          <input type="checkbox" style="accent-color: var(--accent-green);"> Remember Me
+        </label>
+        <a href="#" style="color: var(--accent-green); text-decoration: none;" onclick="alert('Recruiter password reset link has been dispatched to your email (if registered).')">Forgot Password?</a>
+      </div>
+
+      <button type="submit" class="btn-elite-green" style="width: 100%; justify-content: center; padding: 14px 0; font-size: 15px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Authenticate Credentials
+      </button>
+    </form>
+
+    <div style="margin-top: 30px; border-top: 1px solid var(--glass-border); padding-top: 20px; font-size: 13px; color: var(--text-secondary);">
+      New recruit or recruiter? <a href="/auth/register" style="color: var(--accent-green); text-decoration: none; font-weight: 600;">Create Roster Account</a>
+    </div>
+
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

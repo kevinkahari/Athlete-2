@@ -1,0 +1,209 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="dashboard-shell">
+  <!-- Dynamic Sidebar Panel -->
+  <%- include('../partials/sidebar') %>
+
+  <!-- Main Content Board -->
+  <main class="dashboard-content">
+    
+    <!-- Top Welcome Header -->
+    <div class="content-header">
+      <div class="content-title">
+        <h2>Academic Desk: <%= lecturer.name %></h2>
+        <p>Institution: <%= lecturer.institution %> | Department: <%= lecturer.department || 'General Studies' %></p>
+      </div>
+    </div>
+
+    <!-- Alert systems -->
+    <% if (req.query.success) { %>
+      <div class="alert-bar alert-success glow-green">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><%= req.query.success %></span>
+      </div>
+    <% } %>
+    <% if (req.query.error) { %>
+      <div class="alert-bar alert-error">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= req.query.error %></span>
+      </div>
+    <% } %>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="kpi-grid">
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Students Tracked</h4>
+          <p style="color: var(--accent-green);"><%= athletes.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Evaluations Logged</h4>
+          <p style="color: var(--accent-gold);"><%= evaluations.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Grades Registry</h4>
+          <p style="color: var(--accent-blue);"><%= transcripts.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SUBGRID -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: Record grade form, Academic evaluations form, academic evaluations log -->
+      <div>
+        <!-- 1. Record classroom grade -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-plus text-emerald"></i> Record Transcript Course Grade</h3>
+          </div>
+
+          <form action="/evaluation/grade/submit" method="POST">
+            <div class="form-group">
+              <label class="form-label">Select Student Athlete *</label>
+              <select name="athleteId" class="glass-input" required>
+                <option value="" disabled selected>Choose candidate athlete...</option>
+                <% athletes.forEach(a => { %>
+                  <option value="<%= a.id %>"><%= a.full_name %> (GPA: <%= a.gpa.toFixed(2) %>)</option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Subject Course *</label>
+              <input type="text" name="subject" class="glass-input" placeholder="e.g. Calculus II or Chemistry" required>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Grade *</label>
+                <select name="grade" class="glass-input" required>
+                  <option>A</option>
+                  <option>A-</option>
+                  <option>B+</option>
+                  <option>B</option>
+                  <option>B-</option>
+                  <option>C+</option>
+                  <option>C</option>
+                  <option>D</option>
+                  <option>F</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Semester *</label>
+                <input type="text" name="semester" class="glass-input" placeholder="e.g. Spring 2026" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-elite-green" style="width:100%; justify-content:center;"><i class="fa-solid fa-pen-nib"></i> Publish Grade to Transcript</button>
+          </form>
+        </div>
+
+        <!-- 2. Submit Academic Appraisal -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-star text-emerald"></i> Submit Academic Evaluation</h3>
+          </div>
+
+          <form action="/evaluation/submit" method="POST">
+            <div class="form-group">
+              <label class="form-label">Select Student Athlete *</label>
+              <select name="athleteId" class="glass-input" required>
+                <option value="" disabled selected>Choose candidate athlete...</option>
+                <% athletes.forEach(a => { %>
+                  <option value="<%= a.id %>"><%= a.full_name %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Academic Star Rating *</label>
+              <select name="rating" class="glass-input" required>
+                <option value="5">★ 5.0 (Distinguished Intellectual Leader)</option>
+                <option value="4">★ 4.0 (Consistent & Attentive Scholar)</option>
+                <option value="3">★ 3.0 (Active Classroom Participant)</option>
+                <option value="2">★ 2.0 (Developing Student)</option>
+                <option value="1">★ 1.0 (Needs Academic Counseling)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Academics Appraisal & reference Comments *</label>
+              <textarea name="comments" class="glass-input glass-textarea" placeholder="Detail classroom focus, conceptual comprehension, collaboration, analytical mindset..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-elite-gold" style="width:100%; justify-content:center;"><i class="fa-solid fa-signature"></i> Publish Verified Appraisal</button>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Transcript history, Student roster -->
+      <div>
+        <!-- 1. Recent Transcripts table -->
+        <div class="glass-panel section-panel" style="padding: 24px; margin-bottom:30px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:15px;"><i class="fa-solid fa-scroll text-gold"></i> Transcripts Log</h4>
+
+          <% if (transcripts.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12.5px; text-align:center; padding:15px 0;">No grades logged yet.</p>
+          <% } else { %>
+            <div class="elite-table-wrapper" style="border: 1px solid var(--glass-border); border-radius:8px; overflow:hidden;">
+              <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr style="background:rgba(255,255,255,0.02); border-bottom:1px solid var(--glass-border);">
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Athlete</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Subject</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Grade</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% transcripts.forEach(t => { %>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.02);">
+                      <td style="padding:10px; font-size:11.5px; font-weight:700; color:#fff;"><%= t.athlete_name %></td>
+                      <td style="padding:10px; font-size:11.5px; color:var(--text-secondary);"><%= t.subject %></td>
+                      <td style="padding:10px; font-size:12.5px; font-weight:700; color:var(--accent-gold);"><%= t.grade %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 2. Roster lists -->
+        <div class="glass-panel section-panel" style="padding: 24px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:15px;"><i class="fa-solid fa-users text-gold"></i> Recruiting Roster</h4>
+          
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <% athletes.forEach(a => { %>
+              <div class="glass-card" style="padding:12px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.01);">
+                <div style="min-width:0; max-width:70%;">
+                  <span style="font-weight:700; color:#fff; display:block; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><%= a.full_name %></span>
+                  <span style="font-size:10px; color:var(--text-muted);">GPA: <%= a.gpa.toFixed(2) %> | Stars: ★<%= a.rating.toFixed(2) %></span>
+                </div>
+                <a href="/messages/inbox?newchat=<%= a.user_id %>" class="btn-glass glow-green" style="padding:6px 8px; font-size:11px;" title="Chat with recruit">
+                  <i class="fa-solid fa-comment"></i>
+                </a>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

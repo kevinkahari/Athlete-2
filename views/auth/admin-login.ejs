@@ -1,0 +1,62 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section style="padding: 80px 0; min-height: 90vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.05) 0%, transparent 60%);">
+  <div class="glass-panel glow-gold" style="width: 100%; max-width: 440px; padding: 45px 40px; text-align: center; border-color: rgba(212, 175, 55, 0.15);">
+    
+    <!-- Shield Icon Header -->
+    <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(212, 175, 55, 0.1); border: 2px solid var(--accent-gold); display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--accent-gold); margin: 0 auto 20px auto; box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);">
+      <i class="fa-solid fa-user-shield"></i>
+    </div>
+    
+    <h2 class="gradient-text-gold" style="font-size: 22px; font-weight: 800; margin-bottom: 5px;">ADMIN PANEL</h2>
+    <span style="font-size: 9px; font-weight: 700; background: rgba(212, 175, 55, 0.1); color: var(--accent-gold); padding: 3px 12px; border-radius: 30px; display: inline-block; margin-bottom: 25px; letter-spacing: 1px;">
+      SECURE SYSTEM TERMINAL
+    </span>
+
+    <!-- Alert notifications -->
+    <% if (error) { %>
+      <div class="alert-bar alert-error text-center" style="border-color: rgba(244, 67, 54, 0.3); background: rgba(244, 67, 54, 0.08);">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert-bar alert-success text-center">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><%= success %></span>
+      </div>
+    <% } %>
+
+    <!-- Sign In Form -->
+    <form action="/auth/admin-login" method="POST" style="text-align: left;">
+      <div class="form-group">
+        <label class="form-label" style="color: var(--text-secondary); font-size: 11px;">Admin Username</label>
+        <div style="position: relative;">
+          <input type="email" name="email" class="glass-input" placeholder="admin@elite.com" required style="padding-left: 45px; border-color: rgba(255,255,255,0.06);" id="adminEmail">
+          <i class="fa-solid fa-user-gear" style="position: absolute; top: 15px; left: 18px; color: var(--accent-gold); font-size: 14px;"></i>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 25px;">
+        <label class="form-label" style="color: var(--text-secondary); font-size: 11px;">Keypass Code</label>
+        <div style="position: relative;">
+          <input type="password" name="password" class="glass-input" placeholder="••••••••" required style="padding-left: 45px; border-color: rgba(255,255,255,0.06);" id="adminPassword">
+          <i class="fa-solid fa-key" style="position: absolute; top: 15px; left: 18px; color: var(--accent-gold); font-size: 14px;"></i>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-elite-gold" style="width: 100%; justify-content: center; padding: 14px 0; font-size: 14px; font-weight: 800;">
+        <i class="fa-solid fa-shield-halved"></i> Access Systems Desk
+      </button>
+    </form>
+
+    <div style="margin-top: 30px; border-top: 1px solid var(--glass-border); padding-top: 20px; font-size: 12px; color: var(--text-muted);">
+      Unauthorized accesses to this system are logged and audited automatically.
+    </div>
+
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

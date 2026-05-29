@@ -1,0 +1,87 @@
+<!-- views/partials/navbar.ejs - Platform Top Header -->
+<header class="elite-navbar">
+  <a href="/" class="nav-logo">
+    <i class="fa-solid fa-trophy text-emerald"></i>
+    ELITE<span>ATHLETE</span>
+  </a>
+
+  <nav>
+    <ul class="nav-links">
+      <li><a href="/" class="<%= title === 'Home' ? 'active' : '' %>">Home</a></li>
+      <% if (user && ['coach', 'lecturer', 'admin'].includes(user.role)) { %>
+        <li><a href="/athletes" class="<%= title === 'Discover Athletes' ? 'active' : '' %>">Discover Athletes</a></li>
+      <% } %>
+      <li><a href="/universities" class="<%= title === 'Scholarship Directory' ? 'active' : '' %>">Scholarships</a></li>
+      <li><a href="/about" class="<%= title === 'About Us' ? 'active' : '' %>">About Us</a></li>
+      <li><a href="/contact" class="<%= title === 'Contact Support' ? 'active' : '' %>">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="flex-gap-10">
+    <% if (user) { %>
+      <!-- Authenticated Profile Controls -->
+      <a href="/messages/inbox" class="btn-glass glow-green" style="padding: 10px; border-radius: 50%; font-size: 15px;" title="Conversations">
+        <i class="fa-solid fa-envelope"></i>
+      </a>
+
+      <!-- In-App Notification Bell -->
+      <button id="notiBell" class="btn-glass" style="padding: 10px; border-radius: 50%; font-size: 15px; position: relative;" title="Alerts">
+        <i class="fa-solid fa-bell"></i>
+        <span id="notiCount" style="display: none; position: absolute; top: -5px; right: -5px; background: #ef5350; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 8px rgba(239, 83, 80, 0.5);">0</span>
+      </button>
+
+      <div class="btn-glass" style="padding: 6px 14px; position: relative; cursor: pointer; display: flex; align-items: center; gap: 8px;" id="profileDropdownBtn">
+        <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(0, 230, 118, 0.1); color: var(--accent-green); padding: 2px 8px; border-radius: 4px; font-weight: 700;">
+          <%= user.role %>
+        </span>
+        <span style="font-size: 13px; font-weight: 500; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+          <%= user.email.split('@')[0] %>
+        </span>
+        <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: var(--text-muted);"></i>
+        
+        <!-- Dropdown Menu items -->
+        <div class="glass-panel" id="profileDropdownMenu" style="display: none; position: absolute; top: 48px; right: 0; width: 170px; padding: 10px; z-index: 150; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+          <a href="/dashboard/<%= user.role %>" style="display: flex; align-items: center; gap: 10px; color: var(--text-primary); text-decoration: none; padding: 10px; font-size: 13px; border-radius: 6px; transition: var(--transition-smooth);" class="drop-item">
+            <i class="fa-solid fa-gauge" style="color: var(--accent-green);"></i> Dashboard
+          </a>
+          <% if (user.role === 'athlete') { %>
+            <a href="/athlete/profile" style="display: flex; align-items: center; gap: 10px; color: var(--text-primary); text-decoration: none; padding: 10px; font-size: 13px; border-radius: 6px; transition: var(--transition-smooth);" class="drop-item">
+              <i class="fa-solid fa-user-gear"></i> Settings
+            </a>
+          <% } %>
+          <div style="border-top: 1px solid var(--glass-border); margin: 6px 0;"></div>
+          <a href="/auth/logout" style="display: flex; align-items: center; gap: 10px; color: #ef5350; text-decoration: none; padding: 10px; font-size: 13px; border-radius: 6px; transition: var(--transition-smooth);" class="drop-item">
+            <i class="fa-solid fa-power-off"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    <% } else { %>
+      <!-- Guest Controls -->
+      <a href="/auth/login" class="btn-glass">Sign In</a>
+      <a href="/auth/register" class="btn-elite-green">Get Started</a>
+    <% } %>
+  </div>
+</header>
+
+<style>
+.drop-item:hover {
+  background: rgba(255,255,255,0.05);
+}
+</style>
+
+<script>
+  // Simple Navbar Dropdown Toggle
+  const dropBtn = document.getElementById('profileDropdownBtn');
+  const dropMenu = document.getElementById('profileDropdownMenu');
+  
+  if (dropBtn && dropMenu) {
+    dropBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropMenu.style.display = dropMenu.style.display === 'none' ? 'block' : 'none';
+    });
+    
+    document.addEventListener('click', () => {
+      dropMenu.style.display = 'none';
+    });
+  }
+</script>

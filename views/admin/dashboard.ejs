@@ -1,0 +1,367 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="dashboard-shell">
+  <!-- Dynamic Sidebar Panel -->
+  <%- include('../partials/sidebar') %>
+
+  <!-- Main Content Board -->
+  <main class="dashboard-content">
+    
+    <!-- Top Welcome Header -->
+    <div class="content-header">
+      <div class="content-title">
+        <h2>Systems Control Center (Administrator Desk)</h2>
+        <p>Manage all users, review verification requests, and analyze platform metrics.</p>
+      </div>
+    </div>
+
+    <!-- Alert systems -->
+    <% if (success) { %>
+      <div class="alert-bar alert-success glow-green">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><%= success %></span>
+      </div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert-bar alert-error">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="kpi-grid">
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Total Athletes</h4>
+          <p style="color: var(--accent-green);"><%= stats.athletes %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-running"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Universities</h4>
+          <p style="color: var(--accent-gold);"><%= stats.universities %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Coaches & Lecturers</h4>
+          <p style="color: var(--accent-blue);"><%= stats.coaches + stats.lecturers %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Applications Logged</h4>
+          <p><%= stats.applications %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SUBGRID -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: Pending Approvals, User Database CRUD table -->
+      <div>
+        <!-- 1. Pending Verification Requests -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-circle-exclamation text-emerald"></i> Recruiter Verification Pending</h3>
+            <span style="font-size:11px; color:var(--text-muted);"><%= pendingUsers.length %> requests waiting</span>
+          </div>
+
+          <% if (pendingUsers.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12.5px; text-align:center; padding:20px 0;">No accounts are currently pending administrator verification.</p>
+          <% } else { %>
+            <div class="elite-table-wrapper" style="border:1px solid var(--glass-border); border-radius:8px; overflow:hidden;">
+              <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr style="background:rgba(255,255,255,0.02); border-bottom:1px solid var(--glass-border);">
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Recruiter / Evaluator</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Role</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Registered</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% pendingUsers.forEach(p => { %>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.02);">
+                      <td style="padding:10px; font-size:12px;">
+                        <span style="font-weight:700; color:#fff; display:block;"><%= p.name %></span>
+                        <span style="font-size:10px; color:var(--text-muted);"><%= p.email %></span>
+                      </td>
+                      <td style="padding:10px; font-size:11px; font-weight:700; text-transform:uppercase; color:var(--accent-gold);"><%= p.role %></td>
+                      <td style="padding:10px; font-size:11.5px; color:var(--text-muted);"><%= new Date(p.created_at).toLocaleDateString() %></td>
+                      <td style="padding:10px;">
+                        <form action="/admin/approval/toggle/<%= p.id %>" method="POST">
+                          <button type="submit" class="btn-elite-green" style="padding:6px 12px; font-size:10.5px;"><i class="fa-solid fa-check"></i> Approve Recruiter</button>
+                        </form>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 1.b. Athlete Qualification & Verification Portal -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-running text-emerald"></i> Athlete Qualification Verification</h3>
+            <span style="font-size:11px; color:var(--text-muted);"><%= pendingAthletes.length %> athletes pending audit</span>
+          </div>
+
+          <% if (pendingAthletes.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12.5px; text-align:center; padding:20px 0;">No athlete profiles are currently pending qualification audits.</p>
+          <% } else { %>
+            <div class="elite-table-wrapper" style="border:1px solid var(--glass-border); border-radius:8px; overflow:hidden;">
+              <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr style="background:rgba(255,255,255,0.02); border-bottom:1px solid var(--glass-border);">
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Prospect Recruit</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">GPA & Metrics</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Qualifications Audit</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color:var(--text-muted);">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% pendingAthletes.forEach(ath => { %>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.02); vertical-align: top;">
+                      <td style="padding:10px; font-size:12px;">
+                        <span style="font-weight:700; color:#fff; display:block;"><%= ath.full_name %></span>
+                        <span style="font-size:10px; color:var(--text-muted);"><%= ath.sport %> | <%= ath.country %></span>
+                        <span style="font-size:9.5px; color:var(--accent-blue);"><%= ath.email %></span>
+                      </td>
+                      <td style="padding:10px; font-size:12px;">
+                        <span style="display:block; font-weight:700; color: <%= ath.gpa >= 3.0 ? 'var(--accent-green)' : 'var(--text-secondary)' %>;">GPA: <%= ath.gpa.toFixed(2) %></span>
+                        <span style="font-size:10.5px; color:var(--text-muted);">Class of <%= ath.grad_year %></span>
+                      </td>
+                      <td style="padding:10px; font-size:11px; line-height: 1.5;">
+                        <div style="display:flex; flex-direction:column; gap:2px;">
+                          <span style="color: <%= ath.gpa >= 3.0 ? '#66bb6a' : '#ef5350' %>;">
+                            <i class="fa-solid <%= ath.gpa >= 3.0 ? 'fa-square-check' : 'fa-square-xmark' %>"></i> GPA &ge; 3.0
+                          </span>
+                          <span style="color: <%= ath.skills_count > 0 ? '#66bb6a' : '#ffb74d' %>;">
+                            <i class="fa-solid <%= ath.skills_count > 0 ? 'fa-square-check' : 'fa-square-minus' %>"></i> Skills logged (<%= ath.skills_count %>)
+                          </span>
+                          <span style="color: <%= ath.stats_count > 0 ? '#66bb6a' : '#ffb74d' %>;">
+                            <i class="fa-solid <%= ath.stats_count > 0 ? 'fa-square-check' : 'fa-square-minus' %>"></i> Stats mapped (<%= ath.stats_count %>)
+                          </span>
+                          <span style="color: <%= ath.videos_count > 0 ? '#66bb6a' : '#ffb74d' %>;">
+                            <i class="fa-solid <%= ath.videos_count > 0 ? 'fa-square-check' : 'fa-square-minus' %>"></i> Video linked (<%= ath.videos_count %>)
+                          </span>
+                        </div>
+                      </td>
+                      <td style="padding:10px; vertical-align: middle;">
+                        <form action="/admin/approval/toggle/<%= ath.user_id %>" method="POST">
+                          <button type="submit" class="btn-elite-green" style="padding:6px 12px; font-size:10px; font-weight: 700; width: 100%; text-align: center; justify-content: center; margin-top: 5px;">
+                            <i class="fa-solid fa-user-plus"></i> Verify & Add
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 2. System-Wide User Database CRUD Panel -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-users-gear text-emerald"></i> Master User Database Management</h3>
+          </div>
+
+          <div class="elite-table-wrapper" style="border:1px solid var(--glass-border); border-radius:8px; overflow:hidden;">
+            <table class="elite-table">
+              <thead>
+                <tr>
+                  <th>Profile Name</th>
+                  <th>Role</th>
+                  <th>State</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% allUsers.forEach(u => { %>
+                  <tr>
+                    <td>
+                      <span style="font-weight:700; color:#fff; display:block;"><%= u.name %></span>
+                      <span style="font-size:10.5px; color:var(--text-muted);"><%= u.email %></span>
+                    </td>
+                    <td style="font-size:11px; font-weight:700; text-transform:uppercase;"><%= u.role %></td>
+                    <td>
+                      <% if (u.role === 'admin' || u.role === 'athlete') { %>
+                        <span class="status-badge status-approved">Auto-Approved</span>
+                      <% } else { %>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                          <span class="status-badge <%= u.is_approved === 1 ? 'status-approved' : 'status-pending' %>">
+                            <%= u.is_approved === 1 ? 'Approved' : 'Pending' %>
+                          </span>
+                          <form action="/admin/approval/toggle/<%= u.id %>" method="POST" style="display:inline;">
+                            <button type="submit" class="btn-glass" style="padding:3px 6px; font-size:9.5px;" title="Toggle Approval State">
+                              <i class="fa-solid fa-arrows-rotate"></i>
+                            </button>
+                          </form>
+                        </div>
+                      <% } %>
+                    </td>
+                    <td>
+                      <form action="/admin/user/delete/<%= u.id %>" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-glass" style="padding:6px 10px; color:#ef5350;" onclick="return confirm('Purge user account? This cascades and deletes profiles, evaluations, and scholarships!');" <%= u.id === user.id ? 'disabled style="opacity:0.3;cursor:not-allowed;"' : '' %>>
+                          <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Analytics charts, manual user creation -->
+      <div>
+        <!-- 1. Platform analytics charts -->
+        <div class="glass-panel section-panel" style="padding: 24px; margin-bottom:30px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:15px;"><i class="fa-solid fa-chart-pie text-gold"></i> Platform Metrics</h4>
+
+          <div style="margin-bottom:30px;">
+            <span style="font-size:11px; color:var(--text-muted); display:block; text-transform:uppercase; margin-bottom:8px;">Prospect Sport Ratio</span>
+            <div style="background:rgba(255,255,255,0.01); border-radius:8px; border:1px solid var(--glass-border); padding:10px;">
+              <canvas id="sportsChart" style="max-height: 180px;"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <span style="font-size:11px; color:var(--text-muted); display:block; text-transform:uppercase; margin-bottom:8px;">Scholarship Application States</span>
+            <div style="background:rgba(255,255,255,0.01); border-radius:8px; border:1px solid var(--glass-border); padding:10px;">
+              <canvas id="appsChart" style="max-height: 180px;"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Manual user creation -->
+        <div class="glass-panel section-panel" style="padding: 24px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:15px;"><i class="fa-solid fa-user-plus text-gold"></i> Manual User Provision</h4>
+          
+          <form action="/admin/user/create" method="POST">
+            <div class="form-group">
+              <label class="form-label" style="font-size:10px;">Email *</label>
+              <input type="email" name="email" class="glass-input" placeholder="recruits@elite.com" required style="padding:8px 12px; font-size:13px;">
+            </div>
+
+            <div class="grid-2" style="gap:10px;">
+              <div class="form-group">
+                <label class="form-label" style="font-size:10px;">Password *</label>
+                <input type="password" name="password" class="glass-input" placeholder="••••••••" required style="padding:8px 12px; font-size:13px;">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size:10px;">Role *</label>
+                <select name="role" class="glass-input" required style="padding:8px 12px; font-size:13px;">
+                  <option value="athlete">Athlete</option>
+                  <option value="university">University</option>
+                  <option value="coach">Coach</option>
+                  <option value="lecturer">Lecturer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-size:10px;">Profile Display Name *</label>
+              <input type="text" name="name" class="glass-input" placeholder="Full name / Recruiter institution" required style="padding:8px 12px; font-size:13px;">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-size:10px;">Affiliation details (Sport / Location / organization)</label>
+              <input type="text" name="extraVal" class="glass-input" placeholder="e.g. Soccer or California, USA" style="padding:8px 12px; font-size:13px;">
+            </div>
+
+            <button type="submit" class="btn-elite-green" style="width:100%; justify-content:center; padding:10px 0; font-size:13px; margin-top:10px;">
+              <i class="fa-solid fa-circle-plus"></i> Provision Roster Profile
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- Load Chart.js from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Parse dynamic data passed from Express router EJS engine
+  const sportsLabels = <%- JSON.stringify(analytics.sports) %>;
+  const sportsCounts = <%- JSON.stringify(analytics.sportsCounts) %>;
+  const appStatus = <%- JSON.stringify(analytics.appStatus) %>;
+  const appCounts = <%- JSON.stringify(analytics.appCounts) %>;
+
+  // 1. Athlete Sports Ratio Doughnut chart
+  const sportsCtx = document.getElementById('sportsChart').getContext('2d');
+  new Chart(sportsCtx, {
+    type: 'doughnut',
+    data: {
+      labels: sportsLabels.length > 0 ? sportsLabels : ['Basketball', 'Soccer', 'Track', 'Swimming'],
+      datasets: [{
+        data: sportsCounts.length > 0 ? sportsCounts : [2, 1, 1, 1],
+        backgroundColor: ['#00e676', '#d4af37', '#00b0ff', '#ea80fc', '#ff9100'],
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.08)'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#a0a6b5', font: { size: 10, family: 'Poppins' } }
+        }
+      }
+    }
+  });
+
+  // 2. Application status Horiz Bar chart
+  const appsCtx = document.getElementById('appsChart').getContext('2d');
+  new Chart(appsCtx, {
+    type: 'bar',
+    data: {
+      labels: appStatus.length > 0 ? appStatus.map(s => s.toUpperCase()) : ['PENDING', 'APPROVED', 'REJECTED'],
+      datasets: [{
+        label: 'Applications count',
+        data: appCounts.length > 0 ? appCounts : [1, 1, 0],
+        backgroundColor: ['rgba(255, 152, 0, 0.45)', 'rgba(76, 175, 80, 0.45)', 'rgba(244, 67, 54, 0.45)'],
+        borderColor: ['#ffb74d', '#66bb6a', '#ef5350'],
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: { ticks: { color: '#a0a6b5', font: { family: 'Poppins', size: 9 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#a0a6b5', font: { family: 'Poppins', size: 9 } }, grid: { display: false } }
+      }
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>

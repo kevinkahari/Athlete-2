@@ -1,0 +1,312 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="dashboard-shell">
+  <!-- Dynamic Sidebar Panel -->
+  <%- include('../partials/sidebar') %>
+
+  <!-- Main Content Board -->
+  <main class="dashboard-content">
+    
+    <!-- Title Header -->
+    <div class="content-header">
+      <div class="content-title">
+        <h2>Recruitment Profile Settings</h2>
+        <p>Keep your scout sheet updated to attract Division I and global scholarship recruiters.</p>
+      </div>
+      <div>
+        <a href="/dashboard/athlete" class="btn-glass"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Alert indicators -->
+    <% if (success) { %>
+      <div class="alert-bar alert-success glow-green">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><%= success %></span>
+      </div>
+    <% } %>
+
+    <% if (error) { %>
+      <div class="alert-bar alert-error">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <!-- GRID LAYOUT -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: Bio Form & Highlight videos -->
+      <div>
+        <!-- 1. Bio & Core details edit form -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-user-gear text-emerald"></i> Core Recruiting Profile</h3>
+          </div>
+
+          <form action="/athlete/profile/update" method="POST" enctype="multipart/form-data">
+            
+            <!-- Avatar upload -->
+            <div style="display:flex; align-items:center; gap:20px; margin-bottom:25px;" class="mb-20">
+              <img src="<%= athlete.profile_image %>" style="width:75px; height:75px; border-radius:50%; object-fit:cover; border:2px solid var(--accent-green);" onerror="this.src='/images/default-avatar.png';">
+              <div>
+                <label class="form-label" style="margin-bottom:5px;">Scout Sheet Photo</label>
+                <input type="file" name="profileImage" class="glass-input" style="padding:6px 12px; font-size:12px; width:220px;" accept="image/*">
+                <span style="font-size:10px; color:var(--text-muted); display:block; margin-top:4px;">Supports PNG, JPG, JPEG. Max size 3MB.</span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" name="fullName" class="glass-input" value="<%= athlete.full_name %>" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sport Category *</label>
+                <input type="text" name="sport" class="glass-input" value="<%= athlete.sport %>" required placeholder="e.g. Basketball">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Origin Country *</label>
+                <input type="text" name="country" class="glass-input" value="<%= athlete.country %>" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cumulative GPA *</label>
+                <input type="number" step="0.01" max="4.00" name="gpa" class="glass-input" value="<%= athlete.gpa.toFixed(2) %>" required placeholder="e.g. 3.85">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Current High School</label>
+                <input type="text" name="school" class="glass-input" value="<%= athlete.school %>">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Graduation Year</label>
+                <input type="number" name="gradYear" class="glass-input" value="<%= athlete.grad_year %>">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Scouting Bio / Pitch *</label>
+              <textarea name="bio" class="glass-input glass-textarea" placeholder="Detail your athletic aspirations, leadership grit, and goals..." required><%= athlete.bio %></textarea>
+            </div>
+
+            <button type="submit" class="btn-elite-green" style="width:100%; justify-content:center;"><i class="fa-solid fa-floppy-disk"></i> Save Profile Settings</button>
+          </form>
+        </div>
+
+        <!-- 2. Highlight videos panel -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-video text-emerald"></i> Recruiting Highlight Reels</h3>
+          </div>
+
+          <!-- Add video form -->
+          <form action="/athlete/videos/add" method="POST" style="margin-bottom:25px;" class="mb-20">
+            <div class="form-group">
+              <label class="form-label">Highlight Title *</label>
+              <input type="text" name="title" class="glass-input" placeholder="e.g. High School Varsity Highlights - 30 Pts" required>
+            </div>
+            
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Video URL (mp4 / stream) *</label>
+                <input type="url" name="videoUrl" class="glass-input" placeholder="https://..." required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tape Duration</label>
+                <input type="text" name="duration" class="glass-input" placeholder="e.g. 4:30">
+              </div>
+            </div>
+            <button type="submit" class="btn-glass"><i class="fa-solid fa-plus text-emerald"></i> Link Video tape</button>
+          </form>
+
+          <!-- List of videos -->
+          <h4 style="font-size:13px; font-weight:700; margin-bottom:12px; color:var(--text-secondary);">Active video tapes</h4>
+          <% if (videos.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px;">No highlight reels linked.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <% videos.forEach(v => { %>
+                <div class="glass-card" style="padding:12px 15px; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <h5 style="font-size:12.5px; font-weight:700;"><%= v.title %></h5>
+                    <span style="font-size:10px; color:var(--text-muted);"><i class="fa-regular fa-clock"></i> <%= v.duration %> | <%= v.video_url.substring(0,35) %>...</span>
+                  </div>
+                  
+                  <form action="/athlete/videos/delete/<%= v.id %>" method="POST">
+                    <button type="submit" class="btn-glass" style="padding:6px 10px; color:#ef5350;" onclick="return confirm('Purge highlight tape link?');"><i class="fa-regular fa-trash-can"></i></button>
+                  </form>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Skills, Stats, Academics -->
+      <div>
+        <!-- 1. Stats CRUD panel -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-line text-emerald"></i> Key Statistics</h3>
+          </div>
+
+          <!-- Add Stat form -->
+          <form action="/athlete/stats/add" method="POST" style="margin-bottom:20px;" class="mb-20 flex-gap-10">
+            <input type="text" name="statName" class="glass-input" placeholder="Stat name (e.g. 100m Sprint PB)" required style="flex:1.2;">
+            <input type="text" name="statValue" class="glass-input" placeholder="Value (e.g. 10.42s)" required style="flex:0.8;">
+            <button type="submit" class="btn-glass" style="padding:12px 15px;"><i class="fa-solid fa-plus text-emerald"></i></button>
+          </form>
+
+          <!-- List stats -->
+          <% if (stats.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px;">No custom statistics logged.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <% stats.forEach(st => { %>
+                <div class="glass-card" style="padding:10px 15px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.01);">
+                  <div>
+                    <span style="font-size:12px; font-weight:600;"><%= st.stat_name %>:</span>
+                    <strong style="color:var(--accent-gold); font-size:13px; font-family:'Inter'; margin-left:5px;"><%= st.stat_value %></strong>
+                  </div>
+                  <form action="/athlete/stats/delete/<%= st.id %>" method="POST">
+                    <button type="submit" class="btn-glass" style="padding:5px 8px; color:#ef5350; font-size:11px;" onclick="return confirm('Purge stat record?');"><i class="fa-regular fa-trash-can"></i></button>
+                  </form>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 2. Skills CRUD panel -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-bullseye text-emerald"></i> Athletic Skills</h3>
+          </div>
+
+          <!-- Add skill form -->
+          <form action="/athlete/skills/add" method="POST" style="margin-bottom:20px;" class="mb-20">
+            <div class="form-group">
+              <label class="form-label">Skill Name *</label>
+              <input type="text" name="skillName" class="glass-input" placeholder="e.g. Agility & Speed" required>
+            </div>
+            
+            <div class="form-group prof-range-wrapper">
+              <label class="form-label" style="margin:0;">Level *</label>
+              <input type="range" name="proficiency" min="1" max="100" class="glass-input" style="padding:0; height:8px; accent-color: var(--accent-green);" value="50" oninput="document.getElementById('skillVal').innerText = this.value + '%'">
+              <span id="skillVal" class="prof-val">50%</span>
+            </div>
+            <button type="submit" class="btn-glass"><i class="fa-solid fa-plus text-emerald"></i> Log Skill</button>
+          </form>
+
+          <!-- List skills -->
+          <% if (skills.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px;">No skills mapped.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <% skills.forEach(sk => { %>
+                <div class="glass-card" style="padding:12px 15px;">
+                  <div class="flex-between mb-20" style="margin-bottom:6px;">
+                    <span style="font-size:12px; font-weight:600;"><%= sk.skill_name %></span>
+                    
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <span style="font-size:12px; font-weight:700; color:var(--accent-green); font-family:'Inter';"><%= sk.proficiency %>%</span>
+                      
+                      <form action="/athlete/skills/delete/<%= sk.id %>" method="POST">
+                        <button type="submit" class="btn-glass" style="padding:4px 6px; color:#ef5350; font-size:10px;" onclick="return confirm('Purge skill?');"><i class="fa-regular fa-trash-can"></i></button>
+                      </form>
+                    </div>
+                  </div>
+                  <div style="background:rgba(255,255,255,0.05); height:5px; border-radius:10px; overflow:hidden;">
+                    <div style="background:var(--accent-green); height:100%; width: <%= sk.proficiency %>%;"></div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 3. Academic reports CRUD panel -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-graduation-cap text-emerald"></i> Academic Record Book</h3>
+          </div>
+
+          <!-- Add Grade form -->
+          <form action="/athlete/academics/add" method="POST" style="margin-bottom:20px;" class="mb-20">
+            <div class="form-group">
+              <label class="form-label">Subject Course *</label>
+              <input type="text" name="subject" class="glass-input" placeholder="e.g. Physics I" required>
+            </div>
+            
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Grade *</label>
+                <select name="grade" class="glass-input" required>
+                  <option>A</option>
+                  <option>A-</option>
+                  <option>B+</option>
+                  <option>B</option>
+                  <option>B-</option>
+                  <option>C+</option>
+                  <option>C</option>
+                  <option>D</option>
+                  <option>F</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Semester *</label>
+                <input type="text" name="semester" class="glass-input" placeholder="e.g. Fall 2025" required>
+              </div>
+            </div>
+            <button type="submit" class="btn-glass"><i class="fa-solid fa-plus text-emerald"></i> Record Grade</button>
+          </form>
+
+          <!-- List academic records -->
+          <% if (academics.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px;">No grade transcripts listed.</p>
+          <% } else { %>
+            <div class="elite-table-wrapper" style="border: 1px solid var(--glass-border); border-radius:8px; overflow:hidden;">
+              <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr style="background:rgba(255,255,255,0.02); border-bottom: 1px solid var(--glass-border);">
+                    <th style="padding:10px; font-size:10px; font-weight:700; color:var(--text-muted); text-align:left; text-transform:uppercase;">Subject</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; color:var(--text-muted); text-align:left; text-transform:uppercase;">Grade</th>
+                    <th style="padding:10px; font-size:10px; font-weight:700; color:var(--text-muted); text-align:left; text-transform:uppercase;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% academics.forEach(ac => { %>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.02);">
+                      <td style="padding:10px; font-size:12px;">
+                        <span style="font-weight:600; color:#fff;"><%= ac.subject %></span>
+                        <span style="display:block; font-size:9.5px; color:var(--text-muted);"><%= ac.semester %></span>
+                      </td>
+                      <td style="padding:10px; font-size:13px; font-weight:700; color:var(--accent-gold);"><%= ac.grade %></td>
+                      <td style="padding:10px;">
+                        <form action="/athlete/academics/delete/<%= ac.id %>" method="POST">
+                          <button type="submit" class="btn-glass" style="padding:4px 6px; color:#ef5350; font-size:10px;" onclick="return confirm('Purge class card?');"><i class="fa-regular fa-trash-can"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

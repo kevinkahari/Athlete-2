@@ -1,0 +1,87 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section style="padding: 80px 5%; min-height: 90vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 90% 80%, rgba(0, 230, 118, 0.04) 0%, transparent 50%);">
+  <div style="width: 100%; max-width: 900px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px;">
+    
+    <!-- Left Column: Info panels -->
+    <div>
+      <span style="font-weight: 700; color: var(--accent-green); font-size: 11px; text-transform: uppercase; letter-spacing: 2px;">Support desk</span>
+      <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 20px; margin-top: 4px;">GET IN TOUCH</h1>
+      <p style="color: var(--text-secondary); margin-bottom: 35px; font-size: 13.5px; line-height: 1.7;">
+        Have questions regarding NCAA compliance, university profile approvals, custom recruiting integrations, or account subscriptions? Contact our administration panel.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="glass-card" style="padding: 15px 20px; display: flex; align-items: center; gap: 15px;">
+          <div style="width: 40px; height: 40px; background: rgba(0,230,118,0.1); border:1px solid var(--accent-green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent-green);">
+            <i class="fa-solid fa-envelope"></i>
+          </div>
+          <div>
+            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Direct Email</span>
+            <span style="font-size: 13px; font-weight: 600;">recruitment@eliteathlete.com</span>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding: 15px 20px; display: flex; align-items: center; gap: 15px;">
+          <div style="width: 40px; height: 40px; background: rgba(212,175,55,0.1); border:1px solid var(--accent-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent-gold);">
+            <i class="fa-solid fa-phone"></i>
+          </div>
+          <div>
+            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Recruiter Hotline</span>
+            <span style="font-size: 13px; font-weight: 600;">+1 (800) 555-SCOUT</span>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding: 15px 20px; display: flex; align-items: center; gap: 15px;">
+          <div style="width: 40px; height: 40px; background: rgba(0,176,255,0.1); border:1px solid var(--accent-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent-blue);">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+          <div>
+            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">HQ Location</span>
+            <span style="font-size: 13px; font-weight: 600;">Silicon Valley, California, USA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Glass Form -->
+    <div class="glass-panel" style="padding: 40px;">
+      <h3 style="font-size: 18px; margin-bottom: 20px;">Send Support Ticket</h3>
+      
+      <form action="#" method="POST" onsubmit="alert('Support ticket submitted successfully! Our administrators will reach out via email shortly.'); this.reset(); return false;">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="glass-input" placeholder="Your name..." required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="glass-input" placeholder="Your email..." required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Support Category</label>
+          <select class="glass-input" required>
+            <option>Recruiter Account Approvals</option>
+            <option>Athlete Profile Issues</option>
+            <option>Scholarships & Listings</option>
+            <option>Technical Platform Feedback</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Support Ticket Details</label>
+          <textarea class="glass-input glass-textarea" placeholder="Detail your support ticket here..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-elite-green" style="width: 100%; justify-content: center; margin-top: 15px;">
+          <i class="fa-solid fa-paper-plane"></i> File Support Ticket
+        </button>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

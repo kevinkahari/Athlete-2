@@ -1,0 +1,445 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="dashboard-shell">
+  <!-- Dynamic Sidebar Panel -->
+  <%- include('../partials/sidebar') %>
+
+  <!-- Main Content Board -->
+  <main class="dashboard-content">
+    
+    <!-- Top Welcome Header -->
+    <div class="content-header">
+      <div class="content-title">
+        <h2>Recruitment Desk: <%= university.name %></h2>
+        <p>Post financial grants and scout top-performing international recruits.</p>
+      </div>
+      <div>
+        <a href="/athletes" class="btn-elite-green"><i class="fa-solid fa-magnifying-glass"></i> Launch Scouting Catalog</a>
+      </div>
+    </div>
+
+    <!-- Alert systems -->
+    <% if (req.query.success) { %>
+      <div class="alert-bar alert-success glow-green">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><%= req.query.success %></span>
+      </div>
+    <% } %>
+    <% if (req.query.error) { %>
+      <div class="alert-bar alert-error">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= req.query.error %></span>
+      </div>
+    <% } %>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="kpi-grid">
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Postings listed</h4>
+          <p style="color: var(--accent-gold);"><%= scholarships.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-award"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Applications Received</h4>
+          <p style="color: var(--accent-green);"><%= applications.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Saved Candidates</h4>
+          <p><%= savedAthletes.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-regular fa-bookmark"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Watchlist Active</h4>
+          <p><%= savedAthletes.filter(a => a.rating >= 4.5).length %> Elite</p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-fire text-emerald"></i></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SUBGRID -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: Post Scholarship form, posted scholarships, applications received -->
+      <div>
+        <!-- 1. Post Scholarship program -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-plus text-emerald"></i> Publish Sports Scholarship</h3>
+          </div>
+
+          <form action="/university/scholarships/create" method="POST">
+            <div class="form-group">
+              <label class="form-label">Scholarship Title *</label>
+              <input type="text" name="title" class="glass-input" placeholder="e.g. Elite Basketball Full-Ride Fellowship" required>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Sport Category *</label>
+                <select name="sportCategory" class="glass-input" required>
+                  <option>Basketball</option>
+                  <option>Soccer</option>
+                  <option>Track & Field</option>
+                  <option>Swimming</option>
+                  <option>Tennis</option>
+                  <option>American Football</option>
+                  <option>Volleyball</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Funding Amount *</label>
+                <input type="text" name="amount" class="glass-input" placeholder="e.g. Full Tuition Covered ($45,000/yr)" required>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Application Deadline *</label>
+                <input type="date" name="deadline" class="glass-input" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Scouting Requirements</label>
+                <input type="text" name="requirements" class="glass-input" placeholder="e.g. Min 3.5 HS GPA, Regional Champion">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Scholarship Program Details *</label>
+              <textarea name="description" class="glass-input glass-textarea" placeholder="Detail funding provisions, housing support, coaching resources..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-elite-green" style="width:100%; justify-content:center;"><i class="fa-solid fa-bullhorn"></i> Publish Funding Program</button>
+          </form>
+        </div>
+
+        <!-- 2. Active Scholarship posts list -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-award text-emerald"></i> Active Scholarship Postings</h3>
+          </div>
+
+          <% if (scholarships.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12.5px; text-align:center; padding: 20px 0;">No active scholarship listings posted.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <% scholarships.forEach(s => { %>
+                <div class="glass-card" style="padding:20px; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <span style="background:rgba(212,175,55,0.1); color:var(--accent-gold); font-size:10px; font-weight:700; text-transform:uppercase; padding:3px 8px; border-radius:4px; display:inline-block; margin-bottom:6px;"><%= s.sport_category %></span>
+                    <h4 style="font-size:15px; font-weight:700; color:#fff;"><%= s.title %></h4>
+                    <span style="font-size:11.5px; color:var(--text-muted);"><i class="fa-regular fa-clock"></i> Deadline: <%= new Date(s.deadline).toLocaleDateString() %> | Funding: <strong style="color:var(--accent-green);"><%= s.amount %></strong></span>
+                  </div>
+
+                  <form action="/university/scholarships/delete/<%= s.id %>" method="POST">
+                    <button type="submit" class="btn-glass" style="padding:8px 12px; color:#ef5350;" onclick="return confirm('Purge scholarship program? This cascades to applications!');"><i class="fa-regular fa-trash-can"></i></button>
+                  </form>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 3. Applications Received table -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-file-signature text-emerald"></i> Candidate Applications Received</h3>
+          </div>
+
+          <% if (applications.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12.5px; text-align:center; padding: 20px 0;">No athlete applications received yet.</p>
+          <% } else { %>
+            <div class="elite-table-wrapper">
+              <table class="elite-table">
+                <thead>
+                  <tr>
+                    <th>Prospect Athlete</th>
+                    <th>Grant Applied</th>
+                    <th>Cover Letter pitch</th>
+                    <th>Recruiter Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% applications.forEach(app => { %>
+                    <tr style="vertical-align: top;">
+                      <td>
+                        <!-- Clickable name to trigger Scout Sheet modal! -->
+                        <button class="scout-sheet-btn" data-ath-id="<%= app.athlete_db_id %>" style="background:none; border:none; color:var(--accent-green); font-weight:700; cursor:pointer; font-size:13px; text-align:left; padding:0; text-decoration:underline;">
+                          <%= app.athlete_name %>
+                        </button>
+                        <span style="display:block; font-size:10px; color:var(--text-muted);"><%= app.sport %> | Rating: ★<%= app.rating.toFixed(2) %></span>
+                      </td>
+                      <td style="font-size:12px; font-weight:600;"><%= app.scholarship_title %></td>
+                      <td style="font-size:11.5px; max-width: 250px; overflow:hidden; text-overflow:ellipsis; white-space:normal; font-style:italic;">
+                        "<%= app.cover_letter %>"
+                      </td>
+                      <td>
+                        <% if (app.status === 'pending') { %>
+                          <div style="display:flex; gap:6px;">
+                            <form action="/university/applications/update/<%= app.id %>" method="POST">
+                              <input type="hidden" name="status" value="approved">
+                              <button type="submit" class="btn-glass glow-green" style="padding:6px 10px; font-size:10px; border-color:var(--accent-green); background:rgba(0,230,118,0.05); color:#66bb6a;" title="Approve applicant"><i class="fa-solid fa-circle-check"></i></button>
+                            </form>
+                            
+                            <form action="/university/applications/update/<%= app.id %>" method="POST">
+                              <input type="hidden" name="status" value="rejected">
+                              <button type="submit" class="btn-glass" style="padding:6px 10px; font-size:10px; border-color:#ef5350; background:rgba(239,83,80,0.05); color:#ef5350;" title="Decline applicant" onclick="return confirm('Decline this application?');"><i class="fa-solid fa-circle-xmark"></i></button>
+                            </form>
+                          </div>
+                        <% } else { %>
+                          <span class="status-badge status-<%= app.status %>"><%= app.status %></span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Saved Recruits, messages -->
+      <div>
+        <!-- 1. Saved Recruits Watchlist -->
+        <div class="glass-panel section-panel" style="padding: 24px; margin-bottom: 30px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:15px;"><i class="fa-solid fa-star text-gold"></i> Recruit Watchlist</h4>
+
+          <% if (savedAthletes.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px; text-align:center; padding:15px 0;">Scout watchlist empty. Search and bookmark student athletes!</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <% savedAthletes.forEach(sa => { %>
+                <div class="glass-card" style="padding:15px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.01);">
+                  <div style="display:flex; gap:10px; align-items:center; max-width:70%;">
+                    <img src="<%= sa.profile_image %>" style="width:36px; height:36px; border-radius:50%; object-fit:cover;" onerror="this.src='/images/default-avatar.png';">
+                    <div style="min-width:0;">
+                      <button class="scout-sheet-btn" data-ath-id="<%= sa.athlete_id %>" style="background:none; border:none; padding:0; text-align:left; color:#fff; font-weight:700; font-size:12px; cursor:pointer; text-decoration:underline; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        <%= sa.full_name %>
+                      </button>
+                      <span style="font-size:10px; color:var(--text-muted);"><%= sa.sport %> | Rating: ★<%= sa.rating.toFixed(2) %></span>
+                    </div>
+                  </div>
+
+                  <!-- Quick AJAX delete bookmark button -->
+                  <button class="btn-glass save-btn" data-ath-id="<%= sa.athlete_id %>" style="padding:6px 8px; border-color:var(--accent-green);" title="Unsave recruit">
+                    <i class="fa-solid fa-bookmark text-emerald"></i>
+                  </button>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 2. Recent recruitment chat inbox -->
+        <div class="glass-panel section-panel" style="padding: 24px;">
+          <div class="panel-header" style="margin-bottom:15px;">
+            <h4 style="font-size:14px; font-weight:700; margin:0;"><i class="fa-solid fa-comments text-emerald"></i> Recruit Conversations</h4>
+            <a href="/messages/inbox" style="font-size:11px; color:var(--accent-green); text-decoration:none; font-weight:600;">Inbox Desk</a>
+          </div>
+
+          <% if (messages.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px; text-align:center; padding:15px 0;">No active messaging chats open.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <% messages.forEach(m => { %>
+                <div class="glass-card" style="padding:12px; background: rgba(255,255,255,0.01);">
+                  <div class="flex-between mb-20" style="margin-bottom:4px; font-size:11px;">
+                    <span style="font-weight:700; color:#fff;"><%= m.sender_name %></span>
+                    <span style="color:var(--text-muted); font-size:9px;"><%= new Date(m.created_at).toLocaleDateString() %></span>
+                  </div>
+                  <p style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; <%= m.is_read === 0 ? 'font-weight:700; color:#fff;' : '' %>">
+                    <%= m.content %>
+                  </p>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- DYNAMIC SHEET MODAL VIEWER (Reused here so recruiters can open it directly from their dashboard panels!) -->
+<div id="scoutModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 400; align-items: center; justify-content: center; padding: 20px;">
+  <div class="glass-panel" style="width: 100%; max-width: 900px; max-height: 90vh; overflow-y: auto; padding: 35px; position: relative;" id="scoutModalContent">
+    <button class="btn-glass" id="closeScoutModal" style="position: absolute; top: 25px; right: 25px; padding: 10px 14px; border-radius: 50%;"><i class="fa-solid fa-xmark"></i></button>
+    <div id="modalLoading" class="text-center" style="padding: 50px;">
+      <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 40px; color: var(--accent-green); margin-bottom: 15px;"></i>
+      <p style="color: var(--text-secondary);">Assembling prospect scout sheet records...</p>
+    </div>
+    <div id="modalData" style="display: none;"></div>
+  </div>
+</div>
+
+<script>
+  // Dynamic Watchlist AJAX bookmarker toggle
+  document.querySelectorAll('.save-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const athleteId = btn.getAttribute('data-ath-id');
+      try {
+        const res = await fetch('/university/athletes/save-toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ athleteId })
+        });
+        const data = await res.json();
+        
+        if (data.success && !data.saved) {
+          // Remove from UI since we unsaved
+          btn.closest('.glass-card').remove();
+          // Update bookmark count indicator
+          window.location.reload();
+        }
+      } catch (err) {
+        console.error('Watchlist error:', err);
+      }
+    });
+  });
+
+  // Reusable Scout sheet modal engine
+  const modal = document.getElementById('scoutModal');
+  const closeBtn = document.getElementById('closeScoutModal');
+  const loading = document.getElementById('modalLoading');
+  const dataContainer = document.getElementById('modalData');
+
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+    const video = modal.querySelector('video');
+    if (video) video.pause();
+  });
+
+  document.querySelectorAll('.scout-sheet-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const athleteId = btn.getAttribute('data-ath-id');
+      modal.style.display = 'flex';
+      loading.style.display = 'block';
+      dataContainer.style.display = 'none';
+
+      try {
+        const res = await fetch(`/athlete/scout-sheet/\${athleteId}`);
+        const result = await res.json();
+
+        if (result.success) {
+          const ath = result.athlete;
+          
+          let statsHtml = ath.stats.map(s => `
+            <div class="glass-card" style="padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 500;">\${s.stat_name}</span>
+              <span style="color: var(--accent-gold); font-weight: 700; font-family: 'Inter';">\${s.stat_value}</span>
+            </div>
+          `).join('') || '<p style="color:var(--text-muted);font-style:italic;font-size:12px;">No stats logged.</p>';
+
+          let skillsHtml = ath.skills.map(sk => `
+            <div style="margin-bottom: 12px;">
+              <div class="flex-between" style="font-size: 11px; font-weight: 600; margin-bottom: 4px;">
+                <span>\${sk.skill_name}</span>
+                <span>\${sk.proficiency}%</span>
+              </div>
+              <div style="background: rgba(255,255,255,0.05); height: 5px; border-radius: 10px; overflow:hidden;">
+                <div style="background: var(--accent-green); height:100%; width: \${sk.proficiency}%;"></div>
+              </div>
+            </div>
+          `).join('') || '<p style="color:var(--text-muted);font-style:italic;font-size:12px;">No skills added.</p>';
+
+          let academicsHtml = ath.academics.map(a => `
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
+              <td style="padding: 10px; font-size:12px;">\${a.subject}</td>
+              <td style="padding: 10px; font-size:12px; color: var(--accent-gold); font-weight:700;">\${a.grade}</td>
+              <td style="padding: 10px; font-size:11px; color:var(--text-muted);">\${a.semester}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);font-style:italic;font-size:12px;padding:20px;">No academic rows recorded.</td></tr>';
+
+          let evalsHtml = ath.evaluations.map(e => `
+            <div class="glass-card" style="padding: 15px; margin-bottom: 12px; border-left: 3px solid var(--accent-green);">
+              <div class="flex-between mb-20" style="font-size: 11px; font-weight: 700;">
+                <span style="color: var(--accent-green); text-transform:uppercase;">\${e.evaluator_name} (\${e.evaluator_role.toUpperCase()})</span>
+                <span style="color: var(--accent-gold);">★ \${e.rating}.0</span>
+              </div>
+              <p style="font-size:12px; font-style: italic; color: var(--text-secondary); line-height: 1.5;">"\${e.comments}"</p>
+            </div>
+          `).join('') || '<p style="color:var(--text-muted);font-style:italic;font-size:12px;">No reviews uploaded.</p>';
+
+          let videoHtml = ath.videos.length > 0 ? `
+            <div style="margin-top: 20px;">
+              <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 10px;"><i class="fa-solid fa-clapperboard text-emerald"></i> Highlight Reel Preview</h4>
+              <video src="\${ath.videos[0].video_url}" controls autoplay muted style="width: 100%; border-radius: 8px; border: 1px solid var(--glass-border); max-height: 240px; background:#000;"></video>
+              <h5 style="font-size:12px; font-weight: 600; margin-top:8px;">\${ath.videos[0].title}</h5>
+            </div>
+          ` : '<p style="color:var(--text-muted);font-style:italic;font-size:12px;margin-top:20px;">No highlight tapes linked.</p>';
+
+          dataContainer.innerHTML = `
+            <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+              <div>
+                <div class="profile-sum-card glass-card" style="margin-bottom: 20px; background: rgba(255,255,255,0.01);">
+                  <img src="\${ath.profile_image}" class="profile-sum-avatar" onerror="this.src='/images/default-avatar.png';">
+                  <h3 class="profile-sum-name">\${ath.full_name}</h3>
+                  <div class="profile-sum-sport">\${ath.sport}</div>
+                  <div class="profile-sum-rating">★ \${ath.rating.toFixed(2)} Prospect</div>
+                  <p style="font-size:11.5px; color: var(--text-muted); margin-top:10px;"><i class="fa-solid fa-globe"></i> \${ath.country}</p>
+                </div>
+                <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 12px;"><i class="fa-solid fa-gauge text-emerald"></i> Core Skills</h4>
+                <div class="glass-card" style="padding: 15px; margin-bottom: 20px;">\${skillsHtml}</div>
+                <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 12px;"><i class="fa-solid fa-chart-simple text-emerald"></i> Performance Statistics</h4>
+                \${statsHtml}
+              </div>
+              <div>
+                <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 10px;"><i class="fa-solid fa-address-card text-emerald"></i> Biography</h4>
+                <p style="font-size:13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 25px;">\${ath.bio || 'Scouting biography unlisted.'}</p>
+                \${videoHtml}
+                <h4 style="font-size: 13px; font-weight: 700; margin-top: 25px; margin-bottom: 12px;"><i class="fa-solid fa-graduation-cap text-emerald"></i> Academic Record (GPA: \${ath.gpa.toFixed(2)})</h4>
+                <div class="glass-card" style="padding: 0; margin-bottom: 25px; overflow:hidden;">
+                  <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                      <tr style="background:rgba(255,255,255,0.02); border-bottom:1px solid var(--glass-border);">
+                        <th style="padding: 10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color: var(--text-muted);">Subject</th>
+                        <th style="padding: 10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color: var(--text-muted);">Grade</th>
+                        <th style="padding: 10px; font-size:10px; font-weight:700; text-transform:uppercase; text-align:left; color: var(--text-muted);">Semester</th>
+                      </tr>
+                    </thead>
+                    <tbody>\${academicsHtml}</tbody>
+                  </table>
+                </div>
+                <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 12px;"><i class="fa-solid fa-star text-emerald"></i> Verified Recruiter Endorsements</h4>
+                \${evalsHtml}
+                <div style="border-top: 1px solid var(--glass-border); padding-top: 20px; margin-top: 25px;" class="flex-between">
+                  <button class="btn-elite-green" id="scoutContactBtn" data-receiver-id="\${ath.user_id}"><i class="fa-solid fa-comments"></i> Initiate Contact</button>
+                  <a href="/athlete/export-cv/\${ath.id}" class="btn-elite-gold"><i class="fa-solid fa-file-pdf"></i> Export Athletic CV</a>
+                </div>
+              </div>
+            </div>
+          `;
+          
+          loading.style.display = 'none';
+          dataContainer.style.display = 'block';
+
+          document.getElementById('scoutContactBtn').addEventListener('click', () => {
+            const receiverId = document.getElementById('scoutContactBtn').getAttribute('data-receiver-id');
+            window.location.href = `/messages/inbox?newchat=\${receiverId}`;
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,124 @@
+<!-- views/partials/sidebar.ejs - Dynamic Role Sidebar -->
+<aside class="sidebar-panel">
+  <div>
+    <!-- User brief card -->
+    <div style="text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--glass-border);">
+      <div style="width: 60px; height: 60px; border-radius: 50%; background: #131722; border: 1px solid var(--glass-border); margin: 0 auto 12px auto; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--accent-green);">
+        <% if (user.role === 'athlete') { %>
+          <i class="fa-solid fa-running"></i>
+        <% } else if (user.role === 'university') { %>
+          <i class="fa-solid fa-graduation-cap"></i>
+        <% } else if (user.role === 'coach') { %>
+          <i class="fa-solid fa-clipboard-list"></i>
+        <% } else if (user.role === 'lecturer') { %>
+          <i class="fa-solid fa-chalkboard-user"></i>
+        <% } else if (user.role === 'admin') { %>
+          <i class="fa-solid fa-user-shield"></i>
+        <% } %>
+      </div>
+      <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 2px;"><%= user.email.split('@')[0].toUpperCase() %></h4>
+      <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);"><%= user.role %> Account</span>
+    </div>
+
+    <!-- Navigation links lists -->
+    <ul class="sidebar-nav">
+      <!-- Athlete sidebar items -->
+      <% if (user.role === 'athlete') { %>
+        <li>
+          <a href="/dashboard/athlete" class="sidebar-link <%= title === 'Athlete Dashboard' ? 'active' : '' %>">
+            <i class="fa-solid fa-chart-line"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="/athlete/profile" class="sidebar-link <%= title === 'Edit Athlete Profile' ? 'active' : '' %>">
+            <i class="fa-solid fa-user-pen"></i> Edit Profile
+          </a>
+        </li>
+        <li>
+          <a href="/messages/inbox" class="sidebar-link <%= title === 'Messaging Center' ? 'active' : '' %>">
+            <i class="fa-solid fa-comments"></i> Communications
+          </a>
+        </li>
+        <li>
+          <a href="/universities" class="sidebar-link">
+            <i class="fa-solid fa-award"></i> Scholarships
+          </a>
+        </li>
+
+      <!-- University Recruiter sidebar items -->
+      <% } else if (user.role === 'university') { %>
+        <li>
+          <a href="/dashboard/university" class="sidebar-link <%= title === 'Recruiter Dashboard' ? 'active' : '' %>">
+            <i class="fa-solid fa-house"></i> Recruiter Home
+          </a>
+        </li>
+        <li>
+          <a href="/messages/inbox" class="sidebar-link <%= title === 'Messaging Center' ? 'active' : '' %>">
+            <i class="fa-solid fa-comments"></i> Recruit Chat
+          </a>
+        </li>
+
+      <!-- Coach Evaluator sidebar items -->
+      <% } else if (user.role === 'coach') { %>
+        <li>
+          <a href="/dashboard/coach" class="sidebar-link <%= title === 'Coach Dashboard' ? 'active' : '' %>">
+            <i class="fa-solid fa-clipboard-check"></i> Athletic Review
+          </a>
+        </li>
+        <li>
+          <a href="/athletes" class="sidebar-link">
+            <i class="fa-solid fa-users"></i> Athlete Roster
+          </a>
+        </li>
+        <li>
+          <a href="/messages/inbox" class="sidebar-link <%= title === 'Messaging Center' ? 'active' : '' %>">
+            <i class="fa-solid fa-comments"></i> Scout Direct
+          </a>
+        </li>
+
+      <!-- Lecturer Evaluator sidebar items -->
+      <% } else if (user.role === 'lecturer') { %>
+        <li>
+          <a href="/dashboard/lecturer" class="sidebar-link <%= title === 'Lecturer Dashboard' ? 'active' : '' %>">
+            <i class="fa-solid fa-book-open"></i> Academic Center
+          </a>
+        </li>
+        <li>
+          <a href="/athletes" class="sidebar-link">
+            <i class="fa-solid fa-users"></i> Athlete Index
+          </a>
+        </li>
+        <li>
+          <a href="/messages/inbox" class="sidebar-link <%= title === 'Messaging Center' ? 'active' : '' %>">
+            <i class="fa-solid fa-comments"></i> Student Chat
+          </a>
+        </li>
+
+      <!-- Admin Control Panel items -->
+      <% } else if (user.role === 'admin') { %>
+        <li>
+          <a href="/dashboard/admin" class="sidebar-link <%= title === 'Admin Control Center' ? 'active' : '' %>">
+            <i class="fa-solid fa-screwdriver-wrench"></i> Admin Desk
+          </a>
+        </li>
+        <li>
+          <a href="/athletes" class="sidebar-link">
+            <i class="fa-solid fa-users"></i> All Athletes
+          </a>
+        </li>
+        <li>
+          <a href="/messages/inbox" class="sidebar-link <%= title === 'Messaging Center' ? 'active' : '' %>">
+            <i class="fa-solid fa-comments"></i> In-System Mail
+          </a>
+        </li>
+      <% } %>
+    </ul>
+  </div>
+
+  <!-- Sign Out Footer section -->
+  <div>
+    <a href="/auth/logout" class="sidebar-link" style="color: #ef5350; border-left: none; padding-left: 18px;">
+      <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+    </a>
+  </div>
+</aside>

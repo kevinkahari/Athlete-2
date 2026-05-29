@@ -1,0 +1,152 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section style="padding: 50px 5%; min-height: 90vh;">
+  <!-- PAGE HEADER -->
+  <div style="margin-bottom: 40px;">
+    <span style="font-weight: 700; color: var(--accent-gold); font-size: 11px; text-transform: uppercase; letter-spacing: 2px;">Grants and fellowships</span>
+    <h1 style="font-size: 32px; font-weight: 800; margin-top: 4px;" class="gradient-text-gold">UNIVERSITY SCHOLARSHIPS DIRECTORY</h1>
+    <p style="color: var(--text-secondary); font-size: 14px;">Browse academic funding opportunities, financial grants, and direct athletic recruitment tracks.</p>
+  </div>
+
+  <!-- FILTER & SEARCH PANEL -->
+  <div class="glass-panel" style="padding: 25px; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+    <div>
+      <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">Available Scholarship Programs</h3>
+      <p style="font-size: 12px; color: var(--text-muted);">Showing <%= scholarships.length %> active athletic grants</p>
+    </div>
+
+    <!-- Sport selector dropdown -->
+    <form action="/universities" method="GET" style="display: flex; gap: 10px; align-items: center;">
+      <label class="form-label" style="margin: 0; font-size: 11px; text-transform: uppercase;">Sport Field:</label>
+      <select name="sport" class="glass-input" onchange="this.form.submit()" style="width: 200px; padding: 8px 12px;">
+        <option value="All">All Sports</option>
+        <% sports.forEach(sp => { %>
+          <option value="<%= sp %>" <%= selectedSport === sp ? 'selected' : '' %>><%= sp %></option>
+        <% }) %>
+      </select>
+    </form>
+  </div>
+
+  <!-- SCHOLARSHIPS GRID LAYOUT -->
+  <% if (scholarships.length === 0) { %>
+    <div class="glass-panel text-center" style="padding: 60px;">
+      <i class="fa-solid fa-graduation-cap" style="font-size: 48px; color: var(--text-muted); margin-bottom: 20px;"></i>
+      <h3 style="font-size: 20px; margin-bottom: 8px;">No Active Scholarships Found</h3>
+      <p style="color: var(--text-secondary); max-width: 400px; margin: 0 auto;">There are currently no matching scholarship postings recorded. Check back soon!</p>
+    </div>
+  <% } else { %>
+    <div class="grid-2">
+      <% scholarships.forEach(s => { %>
+        <div class="glass-panel glass-card glow-gold" style="padding: 35px; display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+          <div>
+            <!-- Header section -->
+            <div class="flex-between mb-20" style="align-items: flex-start;">
+              <div style="display: flex; gap: 15px; align-items: center;">
+                <img src="<%= s.logo %>" alt="<%= s.uni_name %>" style="width: 50px; height: 50px; border-radius: 8px; border: 1px solid var(--glass-border); object-fit: cover;" onerror="this.src='/images/default-university.png';">
+                <div>
+                  <h4 style="font-size: 16px; font-weight: 700;"><%= s.uni_name %></h4>
+                  <span style="font-size: 11px; color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> <%= s.location %></span>
+                </div>
+              </div>
+              
+              <span style="background: rgba(212, 175, 55, 0.1); color: var(--accent-gold); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 4px 12px; border-radius: 4px;">
+                <%= s.sport_category %>
+              </span>
+            </div>
+
+            <!-- Scholarship Info -->
+            <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 12px; color: #ffffff;"><%= s.title %></h3>
+            
+            <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+              <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px;">Funding Amount</span>
+              <span style="font-size: 18px; font-weight: 800; color: var(--accent-green); font-family: 'Inter';"><%= s.amount %></span>
+            </div>
+
+            <h5 style="font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; color: var(--text-secondary);">Description</h5>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;"><%= s.description %></p>
+
+            <h5 style="font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; color: var(--text-secondary);">Key Eligibility Requirements</h5>
+            <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 25px; padding-left: 15px; border-left: 2px solid var(--accent-gold); font-style: italic;">
+              <%= s.requirements || 'Varsity level sports status, high academic drive.' %>
+            </p>
+          </div>
+
+          <!-- Apply buttons / Footer details -->
+          <div style="border-top: 1px solid var(--glass-border); padding-top: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+            <div style="font-size: 12px; color: var(--text-muted);">
+              <i class="fa-regular fa-clock"></i> Apply by: <strong style="color: #ffffff;"><%= new Date(s.deadline).toLocaleDateString() %></strong>
+            </div>
+
+            <% if (user) { %>
+              <% if (user.role === 'athlete') { %>
+                <button class="btn-elite-green apply-scholarship-btn" data-schol-id="<%= s.id %>" data-schol-title="<%= s.title %>" style="padding: 10px 22px; font-size: 13px;">
+                  <i class="fa-solid fa-paper-plane"></i> Apply for Scholarship
+                </button>
+              <% } else { %>
+                <button class="btn-glass" disabled style="opacity: 0.5; cursor: not-allowed; font-size: 13px;">
+                  Recruiter Review Mode
+                </button>
+              <% } %>
+            <% } else { %>
+              <a href="/auth/login?error=Please log in to apply for university scholarships." class="btn-elite-green" style="padding: 10px 22px; font-size: 13px;">
+                <i class="fa-solid fa-right-to-bracket"></i> Login to Apply
+              </a>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<!-- INTERACTIVE COVER LETTER MODAL -->
+<div id="applyModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.75); z-index: 400; align-items: center; justify-content: center; padding: 20px;">
+  <div class="glass-panel" style="width: 100%; max-width: 500px; padding: 30px; position: relative;">
+    <button class="btn-glass" id="closeApplyModal" style="position: absolute; top: 20px; right: 20px; padding: 8px 12px; border-radius: 50%;"><i class="fa-solid fa-xmark"></i></button>
+
+    <h3 style="font-size: 20px; margin-bottom: 8px;"><i class="fa-solid fa-award text-gold"></i> Scholarship Application</h3>
+    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 25px;">You are applying to: <strong id="modalScholTitle" style="color: #ffffff;"></strong></p>
+
+    <!-- Application post form -->
+    <form action="/athlete/apply" method="POST">
+      <input type="hidden" name="scholarshipId" id="modalScholId">
+      
+      <div class="form-group">
+        <label class="form-label">Recruiter Cover Letter</label>
+        <textarea name="coverLetter" class="glass-input glass-textarea" placeholder="Introduce yourself to the university recruitment board. Detail why you fit this athletic scholarship program..." required></textarea>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;">
+        <button type="button" class="btn-glass" id="cancelApplyBtn">Cancel</button>
+        <button type="submit" class="btn-elite-green"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const applyModal = document.getElementById('applyModal');
+  const closeApplyBtn = document.getElementById('closeApplyModal');
+  const cancelApplyBtn = document.getElementById('cancelApplyBtn');
+  const modalScholTitle = document.getElementById('modalScholTitle');
+  const modalScholId = document.getElementById('modalScholId');
+
+  const hideModal = () => { applyModal.style.display = 'none'; };
+
+  closeApplyBtn.addEventListener('click', hideModal);
+  cancelApplyBtn.addEventListener('click', hideModal);
+
+  document.querySelectorAll('.apply-scholarship-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const scholId = btn.getAttribute('data-schol-id');
+      const scholTitle = btn.getAttribute('data-schol-title');
+      
+      modalScholId.value = scholId;
+      modalScholTitle.innerText = scholTitle;
+      applyModal.style.display = 'flex';
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

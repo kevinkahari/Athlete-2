@@ -1,0 +1,81 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section style="padding: 80px 5%; min-height: 90vh; background: radial-gradient(circle at 10% 30%, rgba(0, 230, 118, 0.04) 0%, transparent 50%);">
+  <div style="max-width: 800px; margin: 0 auto;">
+    
+    <!-- Access Denied or warning handles -->
+    <% if (locals.error) { %>
+      <div class="alert-bar alert-error glow-green mb-20">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div>
+          <strong style="display:block;">Access Denied</strong>
+          <%= error %>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (locals.warning) { %>
+      <div class="alert-bar alert-warning glow-gold mb-20" style="padding: 25px;">
+        <i class="fa-solid fa-clock-rotate-left" style="font-size:20px;"></i>
+        <div>
+          <strong style="display:block; font-size:16px;">Account Pending Verification</strong>
+          <span style="font-size:13.5px;"><%= warning %></span>
+        </div>
+      </div>
+    <% } %>
+
+    <span style="font-weight: 700; color: var(--accent-green); font-size: 11px; text-transform: uppercase; letter-spacing: 2px;">Core objective</span>
+    <h1 style="font-size: 38px; font-weight: 800; margin-bottom: 25px; margin-top: 5px;">Connecting Student Athletes with Global Opportunities</h1>
+    
+    <div class="glass-panel" style="padding: 35px; margin-bottom: 40px; line-height: 1.8;">
+      <p style="margin-bottom: 15px; color: var(--text-secondary);">
+        Elite Athlete Recruitment Platform is a state-of-the-art collegiate sporting marketplace. We bridge the gap between high school varsity standouts, international athletic champions, college athletic boards, and university recruiters.
+      </p>
+      <p style="color: var(--text-secondary);">
+        Our advanced recruitment sheets integrate complete multi-faceted metrics, verified high school GPAs, and direct evaluation comments from certified coaches and academic lecturers, presenting a single professional curriculum vitae (CV) ready for Division I recruitment panels.
+      </p>
+    </div>
+
+    <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 20px;">PLATFORM ROLE HIERARCHY</h2>
+    <div class="grid-2 mt-20" style="gap:20px; margin-bottom: 40px;">
+      
+      <div class="glass-card">
+        <h4 style="color: var(--accent-green); font-size: 16px; margin-bottom: 8px;"><i class="fa-solid fa-running"></i> Student Athlete</h4>
+        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.6;">
+          Publish statistics, dynamic skill radars, and video highlights. Query matching university scholarships and submit recruiter applications instantly.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <h4 style="color: var(--accent-gold); font-size: 16px; margin-bottom: 8px;"><i class="fa-solid fa-graduation-cap"></i> University Recruiter</h4>
+        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.6;">
+          Browse the full scout catalog with filters. Bookmarked candidates on watchlists, post scholarship opportunities, review cover letters, and sign off applications.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <h4 style="color: var(--accent-blue); font-size: 16px; margin-bottom: 8px;"><i class="fa-solid fa-clipboard-list"></i> Varsity Coach</h4>
+        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.6;">
+          Submit performance evaluations and stars. Direct-message recruits to provide training pointers and record dynamic athletic metrics.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <h4 style="color: #ea80fc; font-size: 16px; margin-bottom: 8px;"><i class="fa-solid fa-chalkboard-user"></i> Academic Lecturer</h4>
+        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.6;">
+          Review high school academic cards. Log grades directly onto student transcripts and write verified classroom references.
+        </p>
+      </div>
+    </div>
+
+    <% if (!user) { %>
+      <div style="text-align: center;">
+        <a href="/auth/register" class="btn-elite-green" style="padding: 14px 35px;">Create Your Recruitment Profile</a>
+      </div>
+    <% } %>
+
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

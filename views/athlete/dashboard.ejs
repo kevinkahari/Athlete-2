@@ -1,0 +1,229 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="dashboard-shell">
+  <!-- Dynamic Sidebar Panel -->
+  <%- include('../partials/sidebar') %>
+
+  <!-- Main Content Board -->
+  <main class="dashboard-content">
+    
+    <!-- Top Welcome Header -->
+    <div class="content-header">
+      <div class="content-title">
+        <h2>Welcome back, <%= athlete.full_name %>!</h2>
+        <p>Your scouting sheet composite rating is live and verified by global recruiters.</p>
+      </div>
+      <div>
+        <a href="/athlete/export-cv/<%= athlete.id %>" class="btn-elite-gold"><i class="fa-solid fa-file-pdf"></i> Export Athletic CV</a>
+      </div>
+    </div>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="kpi-grid">
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Scouting Rating</h4>
+          <p style="color: var(--accent-gold);"><%= athlete.rating.toFixed(2) %> ★</p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-star"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Academic GPA</h4>
+          <p style="color: var(--accent-green);"><%= athlete.gpa.toFixed(2) %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Applications</h4>
+          <p><%= applications.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Matching Offers</h4>
+          <p><%= scholarships.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-award"></i></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SUBGRID -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: Roster profiles, stats, skills, applications -->
+      <div>
+        <!-- 1. Statistics Logging panel -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-simple text-emerald"></i> Official Athlete Statistics</h3>
+            <a href="/athlete/profile" class="btn-glass" style="font-size:11px; padding:6px 12px;">Modify stats</a>
+          </div>
+          
+          <% if (stats.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:13px; text-align:center; padding: 20px 0;">No athletic stats recorded. Click "Modify stats" to input records.</p>
+          <% } else { %>
+            <div class="grid-2">
+              <% stats.forEach(st => { %>
+                <div class="glass-card" style="padding:15px; display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:13px; font-weight:500; color:var(--text-secondary);"><%= st.stat_name %></span>
+                  <span style="font-size:15px; font-weight:700; color:#ffffff; font-family:'Inter';"><%= st.stat_value %></span>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 2. Track applications table -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-file-invoice text-emerald"></i> Scholarship Applications</h3>
+            <a href="/universities" class="btn-glass" style="font-size:11px; padding:6px 12px;">Browse programs</a>
+          </div>
+
+          <% if (applications.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:13px; text-align:center; padding:20px 0;">You have not applied for any scholarships yet.</p>
+          <% } else { %>
+            <div class="elite-table-wrapper">
+              <table class="elite-table">
+                <thead>
+                  <tr>
+                    <th>Scholarship Title</th>
+                    <th>University</th>
+                    <th>Grant Amount</th>
+                    <th>Scout Review State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% applications.forEach(app => { %>
+                    <tr>
+                      <td style="font-weight:700; color:#ffffff;"><%= app.scholarship_title %></td>
+                      <td><%= app.university_name %></td>
+                      <td style="color:var(--accent-green); font-family:'Inter'; font-weight:600;"><%= app.amount %></td>
+                      <td>
+                        <span class="status-badge status-<%= app.status %>"><%= app.status %></span>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 3. Evaluations panel -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-star text-emerald"></i> Verified Recruiter & Coach Appraisals</h3>
+          </div>
+
+          <% if (evaluations.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:13px; text-align:center; padding:20px 0;">No coach or lecturer reviews have been submitted yet.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:15px;">
+              <% evaluations.forEach(ev => { %>
+                <div class="glass-card" style="border-left: 3px solid <%= ev.evaluator_role === 'coach' ? 'var(--accent-green)' : 'var(--accent-gold)' %>;">
+                  <div class="flex-between mb-20" style="margin-bottom:8px;">
+                    <span style="font-size:12px; font-weight:700; color: <%= ev.evaluator_role === 'coach' ? 'var(--accent-green)' : 'var(--accent-gold)' %>; text-transform:uppercase;">
+                      <%= ev.evaluator_name %> (<%= ev.evaluator_role.toUpperCase() %>)
+                    </span>
+                    <span style="color:var(--accent-gold); font-size:12px; font-weight:700;">★ <%= ev.rating %>.0 / 5.0</span>
+                  </div>
+                  <p style="font-size:13px; font-style:italic; color:var(--text-secondary); line-height:1.6;">"<%= ev.comments %>"</p>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Profile details, messages, match scholarships -->
+      <div>
+        <!-- 1. Profile Summary Card -->
+        <div class="glass-panel profile-sum-card glow-green" style="margin-bottom: 30px;">
+          <img src="<%= athlete.profile_image %>" alt="<%= athlete.full_name %>" class="profile-sum-avatar" onerror="this.src='/images/default-avatar.png';">
+          <h3 class="profile-sum-name"><%= athlete.full_name %></h3>
+          <div class="profile-sum-sport"><%= athlete.sport %></div>
+          
+          <div class="profile-sum-rating">
+            <i class="fa-solid fa-star"></i> <%= athlete.rating.toFixed(2) %> Rating
+          </div>
+          
+          <p style="font-size:12px; color:var(--text-secondary); margin-top:15px; text-align:left; line-height:1.6; padding: 0 10px;">
+            <%= athlete.bio || 'Provide recruiter bios in settings.' %>
+          </p>
+          
+          <div style="border-top: 1px solid var(--glass-border); padding-top:15px; margin-top:20px; text-align:left; font-size:12px;" class="grid-2">
+            <div>
+              <span style="color:var(--text-muted); display:block; font-size:10px; text-transform:uppercase;">Origin</span>
+              <strong style="color:#fff;"><%= athlete.country %></strong>
+            </div>
+            <div>
+              <span style="color:var(--text-muted); display:block; font-size:10px; text-transform:uppercase;">HS Grad</span>
+              <strong style="color:#fff;"><%= athlete.grad_year || '2026' %></strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Matching Scholarships offers list -->
+        <div class="glass-panel section-panel" style="padding: 24px; margin-bottom:30px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:15px;"><i class="fa-solid fa-gift text-gold"></i> Sport Scholarship Matches</h4>
+          
+          <% if (scholarships.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px; text-align:center;">No matching scholarships listed for <%= athlete.sport %>.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <% scholarships.forEach(s => { %>
+                <div class="glass-card" style="padding:12px 15px; display:flex; justify-content:space-between; align-items:center;">
+                  <div style="max-width: 70%;">
+                    <h5 style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><%= s.title %></h5>
+                    <span style="font-size:10px; color:var(--text-muted);"><%= s.university_name %></span>
+                  </div>
+                  <a href="/universities?sport=<%= s.sport_category %>" class="btn-glass" style="padding:6px 10px; font-size:10px;">View</a>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- 3. Inbox preview panel -->
+        <div class="glass-panel section-panel" style="padding: 24px;">
+          <div class="panel-header" style="margin-bottom:15px;">
+            <h4 style="font-size:14px; font-weight:700; margin:0;"><i class="fa-solid fa-comments text-emerald"></i> Recent Recruiter Mail</h4>
+            <a href="/messages/inbox" style="font-size:10px; color:var(--accent-green); text-decoration:none; font-weight:600;">Open Inbox</a>
+          </div>
+
+          <% if (messages.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12px; text-align:center;">Inbox is empty. Recruiters will email here.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <% messages.forEach(m => { %>
+                <div class="glass-card" style="padding:12px; background: rgba(255,255,255,0.01);">
+                  <div class="flex-between mb-20" style="margin-bottom:4px; font-size:11px;">
+                    <span style="font-weight:700; color:#fff;"><%= m.sender_name %></span>
+                    <span style="color:var(--text-muted); font-size:9px;"><%= new Date(m.created_at).toLocaleDateString() %></span>
+                  </div>
+                  <p style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; <%= m.is_read === 0 ? 'font-weight:700; color:#fff;' : '' %>">
+                    <%= m.content %>
+                  </p>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

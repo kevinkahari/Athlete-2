@@ -1,0 +1,156 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="dashboard-shell">
+  <!-- Dynamic Sidebar Panel -->
+  <%- include('../partials/sidebar') %>
+
+  <!-- Main Content Board -->
+  <main class="dashboard-content">
+    
+    <!-- Top Welcome Header -->
+    <div class="content-header">
+      <div class="content-title">
+        <h2>Coach Desk: <%= coach.name %></h2>
+        <p>Organization: <%= coach.organization %> | Title: <%= coach.title || 'Scout' %></p>
+      </div>
+    </div>
+
+    <!-- Alert systems -->
+    <% if (req.query.success) { %>
+      <div class="alert-bar alert-success glow-green">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><%= req.query.success %></span>
+      </div>
+    <% } %>
+    <% if (req.query.error) { %>
+      <div class="alert-bar alert-error">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= req.query.error %></span>
+      </div>
+    <% } %>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="kpi-grid">
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Prospects Available</h4>
+          <p style="color: var(--accent-green);"><%= athletes.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Evaluations Logged</h4>
+          <p style="color: var(--accent-gold);"><%= evaluations.length %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+      </div>
+
+      <div class="glass-panel kpi-card">
+        <div class="kpi-details">
+          <h4>Affiliation</h4>
+          <p style="font-size:16px; font-weight:700;"><%= coach.organization %></p>
+        </div>
+        <div class="kpi-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SUBGRID -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: Evaluation Submission Form, Evaluations Written -->
+      <div>
+        <!-- 1. Submit Athlete Evaluation Form -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-star text-emerald"></i> Submit Performance Evaluation</h3>
+          </div>
+
+          <form action="/evaluation/submit" method="POST">
+            <div class="form-group">
+              <label class="form-label">Select Prospect Athlete *</label>
+              <select name="athleteId" class="glass-input" required>
+                <option value="" disabled selected>Choose candidate athlete...</option>
+                <% athletes.forEach(a => { %>
+                  <option value="<%= a.id %>"><%= a.full_name %> (<%= a.sport %>)</option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Athletic Rating *</label>
+              <select name="rating" class="glass-input" required>
+                <option value="5">★ 5.0 (Elite DI Roster Standout)</option>
+                <option value="4">★ 4.0 (Strong Collegiate Prospect)</option>
+                <option value="3">★ 3.0 (Active Varsity Recruit)</option>
+                <option value="2">★ 2.0 (Developing Athlete)</option>
+                <option value="1">★ 1.0 (Needs Improvement)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Coach Evaluations & Scouting Notes *</label>
+              <textarea name="comments" class="glass-input glass-textarea" placeholder="Detail athletic mechanics, explosive power, coachability, match temperament..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-elite-green" style="width:100%; justify-content:center;"><i class="fa-solid fa-signature"></i> Publish Verified Evaluation</button>
+          </form>
+        </div>
+
+        <!-- 2. Evaluations Written History -->
+        <div class="glass-panel section-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-clock-rotate-left text-emerald"></i> Evaluation Logs</h3>
+          </div>
+
+          <% if (evaluations.length === 0) { %>
+            <p style="color:var(--text-muted); font-style:italic; font-size:12.5px; text-align:center; padding: 20px 0;">No athlete evaluations published yet.</p>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <% evaluations.forEach(ev => { %>
+                <div class="glass-card" style="padding:15px; border-left: 3px solid var(--accent-green);">
+                  <div class="flex-between mb-20" style="margin-bottom:8px;">
+                    <span style="font-size:13px; font-weight:700; color:#ffffff;"><%= ev.athlete_name %> (<%= ev.sport %>)</span>
+                    <span style="color:var(--accent-gold); font-size:12px; font-weight:700;">★ <%= ev.rating %>.0</span>
+                  </div>
+                  <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.5; font-style:italic;">"<%= ev.comments %>"</p>
+                  <span style="font-size:9px; color:var(--text-muted); display:block; margin-top:8px;"><i class="fa-regular fa-clock"></i> Submitted: <%= new Date(ev.created_at).toLocaleString() %></span>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Athlete Roster, chat shortcuts -->
+      <div>
+        <!-- 1. Platform Roster -->
+        <div class="glass-panel section-panel" style="padding: 24px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:15px;"><i class="fa-solid fa-users text-gold"></i> Recruiting Roster</h4>
+          
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <% athletes.forEach(a => { %>
+              <div class="glass-card" style="padding:12px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.01);">
+                <div style="min-width:0; max-width:70%;">
+                  <span style="font-weight:700; color:#fff; display:block; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><%= a.full_name %></span>
+                  <span style="font-size:10px; color:var(--text-muted);"><%= a.sport %> | Rating: ★<%= a.rating.toFixed(2) %></span>
+                </div>
+                <a href="/messages/inbox?newchat=<%= a.user_id %>" class="btn-glass glow-green" style="padding:6px 8px; font-size:11px;" title="Chat with recruit">
+                  <i class="fa-solid fa-comment"></i>
+                </a>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

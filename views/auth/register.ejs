@@ -1,0 +1,197 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section style="padding: 80px 0; min-height: 90vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 50%, rgba(0, 230, 118, 0.05) 0%, transparent 60%);">
+  <div class="glass-panel" style="width: 100%; max-width: 550px; padding: 45px 40px; text-align: center;">
+    
+    <!-- Header -->
+    <a href="/" class="nav-logo" style="justify-content: center; font-size: 24px; margin-bottom: 8px;">
+      <i class="fa-solid fa-trophy text-emerald"></i>
+      ELITE<span>ATHLETE</span>
+    </a>
+    <h3 style="font-size: 17px; margin-bottom: 25px; color: var(--text-secondary); font-weight: 500;">Join the Global Roster</h3>
+
+    <!-- Error/Success bars -->
+    <% if (error) { %>
+      <div class="alert-bar alert-error text-center mb-20">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <!-- Register Form -->
+    <form action="/auth/register" method="POST" style="text-align: left;" id="registerForm">
+      
+      <!-- Core Auth details -->
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="email" class="glass-input" placeholder="recruits@elite.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Select Account Role *</label>
+          <select name="role" class="glass-input" id="roleSelector" required>
+            <option value="athlete">Student Athlete</option>
+            <option value="university">University Recruiter</option>
+            <option value="coach">Athletic Coach</option>
+            <option value="lecturer">Academic Lecturer</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password" class="glass-input" placeholder="••••••••" required id="passwordInput">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+          <input type="password" name="confirmPassword" class="glass-input" placeholder="••••••••" required id="confirmInput">
+        </div>
+      </div>
+
+      <!-- DYNAMIC SECTION 1: ATHLETE ROLE -->
+      <div id="athleteFields" class="role-fields">
+        <h4 style="font-size:12px; font-weight: 700; color: var(--accent-green); margin: 15px 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:5px; text-transform:uppercase;">Athlete Scouting Details</h4>
+        <div class="form-group">
+          <label class="form-label">Athlete Full Name *</label>
+          <input type="text" name="fullName" class="glass-input ath-req" placeholder="e.g. Marcus Carter">
+        </div>
+        
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Sport Category *</label>
+            <select name="sport" class="glass-input">
+              <option>Basketball</option>
+              <option>Soccer</option>
+              <option>Track & Field</option>
+              <option>Swimming</option>
+              <option>Tennis</option>
+              <option>American Football</option>
+              <option>Volleyball</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Country *</label>
+            <input type="text" name="country" class="glass-input ath-req" placeholder="e.g. USA">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Current School</label>
+            <input type="text" name="school" class="glass-input" placeholder="e.g. High School">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Graduation Year</label>
+            <input type="number" name="gradYear" class="glass-input" placeholder="e.g. 2026">
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC SECTION 2: UNIVERSITY ROLE -->
+      <div id="uniFields" class="role-fields" style="display: none;">
+        <h4 style="font-size:12px; font-weight: 700; color: var(--accent-gold); margin: 15px 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:5px; text-transform:uppercase;">University Recruiter Details</h4>
+        <div class="form-group">
+          <label class="form-label">University / Institution Name *</label>
+          <input type="text" name="uniName" class="glass-input uni-req" placeholder="e.g. Pacific Rim University">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Institution Location (City, Country) *</label>
+          <input type="text" name="location" class="glass-input uni-req" placeholder="e.g. California, USA">
+        </div>
+      </div>
+
+      <!-- DYNAMIC SECTION 3: COACH ROLE -->
+      <div id="coachFields" class="role-fields" style="display: none;">
+        <h4 style="font-size:12px; font-weight: 700; color: var(--accent-blue); margin: 15px 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:5px; text-transform:uppercase;">Coach Evaluator Details</h4>
+        <div class="form-group">
+          <label class="form-label">Coach Full Name *</label>
+          <input type="text" name="fullName" class="glass-input coach-req" placeholder="e.g. Coach Charles Miller">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Organization / Club *</label>
+            <input type="text" name="organization" class="glass-input coach-req" placeholder="e.g. NBA Academics">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Coaching Title</label>
+            <input type="text" name="title" class="glass-input" placeholder="e.g. Head Basketball Scout">
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC SECTION 4: LECTURER ROLE -->
+      <div id="lecturerFields" class="role-fields" style="display: none;">
+        <h4 style="font-size:12px; font-weight: 700; color: #ea80fc; margin: 15px 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:5px; text-transform:uppercase;">Lecturer Evaluator Details</h4>
+        <div class="form-group">
+          <label class="form-label">Lecturer Full Name *</label>
+          <input type="text" name="fullName" class="glass-input lect-req" placeholder="e.g. Dr. Aris Thorne">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Academic Institution *</label>
+            <input type="text" name="institution" class="glass-input lect-req" placeholder="e.g. PRU Kinesiology">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department / Field</label>
+            <input type="text" name="department" class="glass-input" placeholder="e.g. Sports Sciences">
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-elite-green" style="width: 100%; justify-content: center; padding: 14px 0; font-size: 15px; margin-top: 15px;">
+        <i class="fa-solid fa-user-plus"></i> Submit Recruitment Request
+      </button>
+    </form>
+
+    <div style="margin-top: 30px; border-top: 1px solid var(--glass-border); padding-top: 20px; font-size: 13px; color: var(--text-secondary);">
+      Already have a recruit profile? <a href="/auth/login" style="color: var(--accent-green); text-decoration: none; font-weight: 600;">Sign In Here</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- Vanilla JS dynamic visibility handles -->
+<script>
+  const selector = document.getElementById('roleSelector');
+  const forms = {
+    athlete: document.getElementById('athleteFields'),
+    university: document.getElementById('uniFields'),
+    coach: document.getElementById('coachFields'),
+    lecturer: document.getElementById('lecturerFields')
+  };
+
+  selector.addEventListener('change', () => {
+    const val = selector.value;
+    
+    // Toggle displaying divisions
+    Object.keys(forms).forEach(key => {
+      if (key === val) {
+        forms[key].style.display = 'block';
+        // Set dynamic field required tag controls to prevent browser form bypasses
+        forms[key].querySelectorAll('.' + key + '-req').forEach(el => el.required = true);
+      } else {
+        forms[key].style.display = 'none';
+        forms[key].querySelectorAll('input').forEach(el => el.required = false);
+      }
+    });
+  });
+
+  // Init requirements for standard defaults
+  forms.athlete.querySelectorAll('.athlete-req').forEach(el => el.required = true);
+
+  // Quick frontend validation for matching password cards
+  const form = document.getElementById('registerForm');
+  const pass = document.getElementById('passwordInput');
+  const confirm = document.getElementById('confirmInput');
+  
+  form.addEventListener('submit', (e) => {
+    if (pass.value !== confirm.value) {
+      e.preventDefault();
+      alert('Security keys do not match. Please verify passwords.');
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>

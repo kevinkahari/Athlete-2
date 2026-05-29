@@ -1,0 +1,184 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<!-- HERO MAIN CONTAINER -->
+<section style="padding: 100px 5% 70px 5%; background: radial-gradient(circle at 80% 20%, rgba(0, 230, 118, 0.08) 0%, transparent 60%); min-height: 80vh; display: flex; flex-direction: column; justify-content: center; position: relative;">
+  <div style="max-width: 800px; z-index: 10;">
+    <span style="font-weight: 700; color: var(--accent-green); font-size: 13px; text-transform: uppercase; letter-spacing: 2px; display: inline-block; margin-bottom: 12px; background: rgba(0, 230, 118, 0.1); padding: 4px 14px; border-radius: 30px;" class="glow-green">
+      NCAA DI & International Scouting Platform
+    </span>
+    
+    <h1 style="font-size: clamp(40px, 6vw, 68px); font-weight: 800; line-height: 1.1; margin-bottom: 20px;">
+      ELITE ATHLETE <br>
+      <span class="gradient-text-green">RECRUITMENT PLATFORM</span>
+    </h1>
+    
+    <p style="font-size: 18px; color: var(--text-secondary); max-width: 600px; margin-bottom: 35px; font-weight: 400; line-height: 1.7;">
+      Connecting Student Athletes with Global Opportunities. Showcase your statistics, highlight tapes, and academic credentials directly to collegiate coaches and university recruiters.
+    </p>
+
+    <div class="flex-gap-10 mt-20" style="flex-wrap: wrap;">
+      <a href="/athletes" class="btn-elite-green" style="padding: 14px 32px; font-size: 16px;"><i class="fa-solid fa-magnifying-glass"></i> Scout Prospects</a>
+      <a href="/auth/register" class="btn-glass" style="padding: 13px 30px; font-size: 16px;">Create Recruit Profile</a>
+    </div>
+  </div>
+
+  <!-- Dynamic Platform Indicators -->
+  <div class="glass-panel kpi-grid glow-green" style="margin-top: 80px; z-index: 10; padding: 25px 35px;">
+    <div class="kpi-card" style="border: none; padding: 0;">
+      <div class="kpi-details">
+        <h4>Student Recruits</h4>
+        <p><%= stats.athletes %></p>
+      </div>
+      <div class="kpi-icon"><i class="fa-solid fa-running"></i></div>
+    </div>
+    
+    <div style="width: 1px; background: var(--glass-border); height: 50px;" class="desktop-divider"></div>
+    
+    <div class="kpi-card" style="border: none; padding: 0;">
+      <div class="kpi-details">
+        <h4>Universities</h4>
+        <p><%= stats.universities %></p>
+      </div>
+      <div class="kpi-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+    </div>
+    
+    <div style="width: 1px; background: var(--glass-border); height: 50px;" class="desktop-divider"></div>
+    
+    <div class="kpi-card" style="border: none; padding: 0;">
+      <div class="kpi-details">
+        <h4>Scholarships Listed</h4>
+        <p><%= stats.scholarships %></p>
+      </div>
+      <div class="kpi-icon"><i class="fa-solid fa-award"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: FEATURED 5-STAR PROSPECTS -->
+<section style="padding: 80px 5%; background-color: var(--bg-secondary);">
+  <div class="flex-between mb-20" style="flex-wrap: wrap; gap: 15px;">
+    <div>
+      <span style="color: var(--accent-gold); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Top Roster</span>
+      <h2 style="font-size: 32px; font-weight: 800; margin-top: 4px;">FEATURED PROSPECTS</h2>
+    </div>
+    <a href="/athletes" class="btn-glass">View All Athletes <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+
+  <% if (featured.length === 0) { %>
+    <div class="glass-panel text-center" style="padding: 50px;">
+      <i class="fa-solid fa-user-slash" style="font-size: 40px; color: var(--text-muted); margin-bottom: 15px;"></i>
+      <p style="color: var(--text-secondary);">No prospects registered on the platform yet. Be the first!</p>
+    </div>
+  <% } else { %>
+    <div class="athletes-grid">
+      <% featured.forEach(ath => { %>
+        <div class="glass-panel athlete-card">
+          <div class="athlete-card-header">
+            <img src="<%= ath.profile_image %>" alt="<%= ath.full_name %>" class="athlete-card-image" onerror="this.src='/images/default-avatar.png';">
+            <span class="sport-badge"><%= ath.sport %></span>
+            <span class="rating-badge">
+              <i class="fa-solid fa-star"></i> <%= ath.rating.toFixed(2) %> Elite
+            </span>
+          </div>
+          
+          <div class="athlete-card-body">
+            <h3 class="athlete-name"><%= ath.full_name %></h3>
+            <div class="athlete-school">
+              <i class="fa-solid fa-location-dot"></i> <%= ath.country %>
+            </div>
+            
+            <div class="athlete-metrics-row">
+              <div class="metric-item">
+                <div class="metric-label">GPA</div>
+                <div class="metric-value" style="color: var(--accent-gold);"><%= ath.gpa.toFixed(2) %></div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-label">Sport</div>
+                <div class="metric-value"><%= ath.sport %></div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-label">Stars</div>
+                <div class="metric-value">★ 5.0</div>
+              </div>
+            </div>
+            
+            <a href="/athletes?search=<%= ath.full_name %>" class="btn-glass" style="width: 100%; justify-content: center; padding: 12px 0;">
+              <i class="fa-solid fa-address-card"></i> View Scout Sheet
+            </a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<!-- SECTION 3: LATEST ACTIVE SCHOLARSHIPS -->
+<section style="padding: 80px 5%;">
+  <div class="flex-between mb-20" style="flex-wrap: wrap; gap: 15px;">
+    <div>
+      <span style="color: var(--accent-green); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Global Funding</span>
+      <h2 style="font-size: 32px; font-weight: 800; margin-top: 4px;">ACTIVE SCHOLARSHIPS</h2>
+    </div>
+    <a href="/universities" class="btn-glass">Explore Funding Opportunities <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+
+  <% if (scholarships.length === 0) { %>
+    <div class="glass-panel text-center" style="padding: 50px;">
+      <i class="fa-solid fa-award" style="font-size: 40px; color: var(--text-muted); margin-bottom: 15px;"></i>
+      <p style="color: var(--text-secondary);">No university scholarships are currently listed.</p>
+    </div>
+  <% } else { %>
+    <div class="grid-3">
+      <% scholarships.forEach(s => { %>
+        <div class="glass-panel glass-card glow-green" style="padding: 30px; display: flex; flex-direction: column; justify-content: space-between; min-height: 300px;">
+          <div>
+            <div class="flex-between mb-20">
+              <span style="background: rgba(0, 230, 118, 0.1); color: var(--accent-green); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 4px;">
+                <%= s.sport_category %>
+              </span>
+              <span style="font-size: 11px; color: var(--text-muted);">
+                Deadline: <%= new Date(s.deadline).toLocaleDateString() %>
+              </span>
+            </div>
+            
+            <h3 style="font-size: 18px; margin-bottom: 10px;"><%= s.title %></h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6; max-height: 80px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+              <%= s.description %>
+            </p>
+          </div>
+
+          <div style="border-top: 1px solid var(--glass-border); padding-top: 15px; margin-top: 15px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Amount Offered</span>
+              <span style="font-size: 16px; font-weight: 800; color: var(--accent-gold); font-family: 'Inter';"><%= s.amount %></span>
+            </div>
+            <a href="/universities?sport=<%= s.sport_category %>" class="btn-glass" style="padding: 8px 14px; font-size: 12px;">Apply Now</a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<!-- INTERACTIVE CALL TO ACTION -->
+<section style="background: linear-gradient(135deg, rgba(6,7,10,0.95) 0%, rgba(20,24,33,0.95) 100%), url('/images/sports-bg.jpg'); background-size: cover; background-position: center; padding: 100px 5%; border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border); text-align: center;">
+  <div style="max-width: 650px; margin: 0 auto;">
+    <h2 style="font-size: 38px; font-weight: 800; margin-bottom: 15px;">READY TO TAKE THE NEXT LEAP?</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 35px; font-size: 15px; line-height: 1.8;">
+      Whether you are an elite national athlete, a professional high school scout, a college department academic, or a collegiate recruiter, Elite Athlete provides the tools to simplify athletic scouting and matching.
+    </p>
+    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+      <a href="/auth/register" class="btn-elite-green" style="padding: 14px 35px; font-size: 15px;">Create Your Account</a>
+      <a href="/about" class="btn-glass" style="padding: 13px 32px; font-size: 15px;">Learn More</a>
+    </div>
+  </div>
+</section>
+
+<style>
+@media(max-width: 768px) {
+  .desktop-divider { display: none; }
+}
+</style>
+
+<%- include('../partials/footer') %>
