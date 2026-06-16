@@ -182,10 +182,10 @@ CREATE TABLE IF NOT EXISTS `admins` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `user_id` INT NOT NULL,
   `name` VARCHAR(255) NOT NULL,
+  `password` VARCHAR(255) NOT NULL,
   FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-  password VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-insert into admins (user_id, name) values (1, 'Admin User');
+insert into admins (user_id, name, password) values (1, 'Kamau John', 'admin123');
 
 
-insert into admins (user_id, name) values (1, 'Admin User');
+insert into admins (user_id, name, password) values (2, 'Soyan Kirwa', 'admin456');
